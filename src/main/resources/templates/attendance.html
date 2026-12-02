@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitZone - Attendance Management</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #080b10;
+            color: #f5f7fa;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1350px;
+            margin: auto;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #ff6b35;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #b8c0cc;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 18px;
+            background: #ff6b35;
+            color: white;
+            text-decoration: none;
+            border: none;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #e84b2c;
+        }
+
+        .dashboard-btn {
+            background: #252b35;
+        }
+
+        .dashboard-btn:hover {
+            background: #343d4b;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #172333, #101720);
+            border: 1px solid #2b3b4e;
+            border-left: 4px solid #ff6b35;
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .summary-card h3 {
+            color: #b8c0cc;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .summary-card .number {
+            font-size: 30px;
+            font-weight: bold;
+            color: #ff6b35;
+        }
+
+        .panel {
+            background: linear-gradient(135deg, #172333, #101720);
+            border: 1px solid #2b3b4e;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        .panel h2 {
+            margin-bottom: 18px;
+            color: #f5f7fa;
+            font-size: 21px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px;
+            background: #090d13;
+            color: white;
+            border: 1px solid #344253;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+
+        .showing {
+            color: #b8c0cc;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #354253;
+        }
+
+        th {
+            background: #34495e;
+            color: #ff8a55;
+            font-size: 14px;
+        }
+
+        td {
+            color: #f5f7fa;
+            font-size: 14px;
+        }
+
+        tbody tr:nth-child(even) {
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 107, 53, 0.08);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .present {
+            background: #123d2a;
+            color: #4ade80;
+        }
+
+        .completed {
+            background: #123d2a;
+            color: #4ade80;
+        }
+
+        .pending {
+            background: #4a3513;
+            color: #fbbf24;
+        }
+
+        .empty {
+            text-align: center;
+            color: #aab4c2;
+            padding: 30px;
+        }
+
+        .message {
+            padding: 13px 16px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+        }
+
+        .success {
+            background: #123d2a;
+            color: #4ade80;
+        }
+
+        .error {
+            background: #4a1c1c;
+            color: #f87171;
+        }
+
+        @media (max-width: 800px) {
+            body {
+                padding: 15px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="top-bar">
+        <div>
+            <h1>Attendance Management</h1>
+            <p class="subtitle">
+                Monitor member check-in and check-out records
+            </p>
+        </div>
+
+        <div>
+            <a href="/admin/dashboard" class="btn dashboard-btn">
+                Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="summary-grid">
+        <div class="summary-card">
+            <h3>Today's Attendance</h3>
+            <div class="number" th:text="${todayCount}">0</div>
+        </div>
+
+        <div class="summary-card">
+            <h3>Currently Checked In</h3>
+            <div class="number" th:text="${checkedInCount}">0</div>
+        </div>
+
+        <div class="summary-card">
+            <h3>Checked Out</h3>
+            <div class="number" th:text="${completedCount}">0</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Search Attendance</h2>
+
+        <input type="text"
+               id="attendanceSearch"
+               class="search-input"
+               placeholder="Search member name, email, date or status...">
+
+        <p class="showing" id="showingCount">
+            Attendance records
+        </p>
+    </div>
+
+    <div class="panel">
+        <h2>All Attendance Records</h2>
+
+        <div class="table-container">
+            <table id="attendanceTable">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Member Name</th>
+                    <th>Email</th>
+                    <th>Date</th>
+                    <th>Check In</th>
+                    <th>Check Out</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="record : ${attendanceList}">
+                    <td th:text="${record.id}">1</td>
+
+                    <td th:text="${record.memberName}">
+                        Member Name
+                    </td>
+
+                    <td th:text="${record.memberEmail}">
+                        member@email.com
+                    </td>
+
+                    <td th:text="${record.attendanceDate != null
+                        ? #temporals.format(record.attendanceDate, 'dd-MM-yyyy')
+                        : '-'}">
+                        Date
+                    </td>
+
+                    <td th:text="${record.checkInTime != null
+                        ? #temporals.format(record.checkInTime, 'hh:mm a')
+                        : '-'}">
+                        Check In
+                    </td>
+
+                    <td th:text="${record.checkOutTime != null
+                        ? #temporals.format(record.checkOutTime, 'hh:mm a')
+                        : '-'}">
+                        Check Out
+                    </td>
+
+                    <td>
+                        <span class="badge completed"
+                              th:if="${record.checkOutTime != null}">
+                            Completed
+                        </span>
+
+                        <span class="badge present"
+                              th:if="${record.checkOutTime == null
+                                  and record.checkInTime != null}">
+                            Present
+                        </span>
+
+                        <span class="badge pending"
+                              th:if="${record.checkInTime == null}">
+                            Pending
+                        </span>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(attendanceList)}">
+                    <td colspan="7" class="empty">
+                        No attendance records found yet.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const searchInput = document.getElementById("attendanceSearch");
+    const tableRows = document.querySelectorAll(
+        "#attendanceTable tbody tr"
+    );
+    const showingCount = document.getElementById("showingCount");
+
+    function filterAttendance() {
+        const searchValue = searchInput.value.toLowerCase();
+        let visibleCount = 0;
+
+        tableRows.forEach(row => {
+            const rowText = row.innerText.toLowerCase();
+
+            if (rowText.includes(searchValue)) {
+                row.style.display = "";
+                visibleCount++;
+            } else {
+                row.style.display = "none";
+            }
+        });
+
+        showingCount.textContent =
+            "Showing " + visibleCount + " attendance records";
+    }
+
+    searchInput.addEventListener("input", filterAttendance);
+    filterAttendance();
+</script>
+
+</body>
+</html>

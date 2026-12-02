@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FitZone Membership Plan</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            color: #e63946;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 13px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            font-size: 15px;
+        }
+
+        .save-btn {
+            background: #ff6b35;
+            color: white;
+        }
+
+        .save-btn:hover {
+            background: #e63946;
+        }
+
+        .cancel-btn {
+            background: #333;
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1 th:text="${plan.id == null ? 'Add Membership Plan' : 'Edit Membership Plan'}">
+        Add Membership Plan
+    </h1>
+
+    <form th:action="@{/admin/membership-plans/save}"
+          th:object="${plan}"
+          method="post">
+
+        <input type="hidden" th:field="*{id}">
+
+        <input type="hidden"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}">
+
+        <div class="form-group">
+            <label>Plan Name</label>
+            <input type="text"
+                   th:field="*{planName}"
+                   placeholder="Example: Monthly Plan"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Duration (Months)</label>
+            <input type="number"
+                   th:field="*{durationMonths}"
+                   min="1"
+                   placeholder="Enter duration in months"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Membership Fee (₹)</label>
+            <input type="number"
+                   th:field="*{fee}"
+                   min="0"
+                   step="0.01"
+                   placeholder="Enter membership fee"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Description</label>
+            <textarea th:field="*{description}"
+                      placeholder="Enter plan details"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Status</label>
+            <select th:field="*{status}" required>
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+            </select>
+        </div>
+
+        <div class="buttons">
+            <button type="submit" class="btn save-btn">
+                Save Plan
+            </button>
+
+            <a href="/admin/membership-plans" class="btn cancel-btn">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+</body>
+</html>

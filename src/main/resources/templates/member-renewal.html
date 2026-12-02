@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Renew Membership | FitZone</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #10131f;
+            color: #ffffff;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 30px auto;
+            background: #1c2638;
+            padding: 30px;
+            border-radius: 15px;
+            border-top: 5px solid #ff8733;
+        }
+
+        h1 {
+            color: #ff8733;
+            margin-top: 0;
+        }
+
+        .member-info {
+            background: #26374d;
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            line-height: 1.8;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ff8733;
+            font-weight: bold;
+        }
+
+        select {
+            width: 100%;
+            padding: 13px;
+            border-radius: 8px;
+            border: 1px solid #526176;
+            background: #111827;
+            color: white;
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #ff8733;
+            color: #111827;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .cancel {
+            background: #526176;
+            color: white;
+            margin-left: 8px;
+        }
+
+        .error {
+            color: #ff8a8a;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Renew Membership</h1>
+    <p>Renew the membership and update the expiry date.</p>
+
+    <div class="member-info">
+        <strong>Member ID:</strong>
+        <span th:text="${member.id}"></span>
+        <br>
+
+        <strong>Member Name:</strong>
+        <span th:text="${member.fullName}"></span>
+        <br>
+
+        <strong>Current Plan:</strong>
+        <span th:text="${member.membershipPlan}"></span>
+        <br>
+
+        <strong>Current Fee:</strong>
+        ₹<span th:text="${member.membershipFee}"></span>
+        <br>
+
+        <strong>Current Expiry Date:</strong>
+        <span th:text="${member.expiryDate != null ? member.expiryDate : 'Not set'}"></span>
+    </div>
+
+    <p class="error" th:if="${param.error}">
+        Please select a valid active membership plan.
+    </p>
+
+    <form th:action="@{/admin/members/renew/{id}(id=${member.id})}"
+          method="post">
+
+        <label for="membershipPlan">Select Renewal Plan</label>
+
+        <select id="membershipPlan"
+                name="membershipPlan"
+                required>
+
+            <option value="">-- Select Membership Plan --</option>
+
+            <option th:each="plan : ${planList}"
+                    th:value="${plan.planName}"
+                    th:text="${plan.planName + ' - ₹' + plan.fee + ' (' + plan.durationMonths + ' months)'}"
+                    th:selected="${plan.planName == member.membershipPlan}">
+            </option>
+
+        </select>
+
+        <button type="submit" class="button">
+            Renew Membership
+        </button>
+
+        <a th:href="@{/admin/members}" class="button cancel">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

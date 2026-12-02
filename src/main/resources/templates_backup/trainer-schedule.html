@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FitZone Training Schedule</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+        }
+
+        header {
+            background: #222;
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            color: #ff5722;
+        }
+
+        .dashboard-btn {
+            background: #ff5722;
+            color: white;
+            padding: 10px 18px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .container {
+            padding: 35px;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            box-shadow: 0 3px 10px #ddd;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #222;
+            color: white;
+            padding: 14px;
+            text-align: left;
+        }
+
+        td {
+            padding: 13px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>FitZone Trainer</h2>
+
+    <a href="/trainer/dashboard" class="dashboard-btn">
+        Dashboard
+    </a>
+</header>
+
+<div class="container">
+
+    <h1>Training Schedule</h1>
+
+    <p class="subtitle">
+        View your gym training sessions.
+    </p>
+
+    <div class="table-container">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Session</th>
+                    <th>Training Type</th>
+                    <th>Day</th>
+                    <th>Time</th>
+                    <th>Duration</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>Session 1</td>
+                    <td>Weight Training</td>
+                    <td>Monday</td>
+                    <td>7:00 AM</td>
+                    <td>60 Minutes</td>
+                </tr>
+
+                <tr>
+                    <td>Session 2</td>
+                    <td>Cardio</td>
+                    <td>Wednesday</td>
+                    <td>8:00 AM</td>
+                    <td>45 Minutes</td>
+                </tr>
+
+                <tr>
+                    <td>Session 3</td>
+                    <td>Personal Training</td>
+                    <td>Friday</td>
+                    <td>6:00 PM</td>
+                    <td>60 Minutes</td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

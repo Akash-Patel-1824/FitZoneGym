@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitZone Gym | Build Your Best Self</title>
+<meta name="description" content="FitZone Gym in Chennai — fitness training, personal coaching and membership plans.">
+<style>
+:root{--bg:#08090b;--panel:#11151b;--panel2:#171c23;--text:#f5f7fa;--muted:#aab2bd;--orange:#ff7a18;--orange2:#ff9a3c;--line:#292f38}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+.container{width:min(1180px,90%);margin:auto}
+.navbar{position:sticky;top:0;z-index:100;background:rgba(8,9,11,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-inner{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:24px;white-space:nowrap}
+.brand img{width:46px;height:46px;object-fit:contain}
+.brand span{color:var(--orange)}
+.nav-links{display:flex;align-items:center;gap:25px;color:#d5d9df;font-size:14px}
+.nav-links a:hover,.nav-links a.active{color:var(--orange)}
+.nav-actions{display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 21px;border-radius:8px;border:1px solid transparent;background:var(--orange);color:#111;font-weight:700;font-size:14px;cursor:pointer;transition:.2s}
+.btn:hover{background:var(--orange2);transform:translateY(-2px)}
+.btn-outline{background:transparent;border-color:#626a75;color:white}
+.btn-outline:hover{border-color:var(--orange);color:var(--orange);background:transparent}
+.menu-toggle{display:none;background:none;border:1px solid var(--line);color:white;padding:8px 12px;border-radius:7px;font-size:20px}
+.hero{min-height:590px;display:flex;align-items:center;background:linear-gradient(90deg,rgba(5,6,8,.94) 0%,rgba(5,6,8,.78) 48%,rgba(5,6,8,.42) 100%),url('/images/gym-background.jpg') center/cover no-repeat}
+.hero-content{max-width:700px;padding:85px 0}
+.eyebrow,.section-tag{color:var(--orange);font-size:12px;font-weight:800;letter-spacing:3px;text-transform:uppercase}
+.hero h1{font-size:clamp(42px,6vw,76px);line-height:1.04;margin:18px 0}
+.highlight{color:var(--orange)}
+.hero p{color:#d0d5dc;max-width:590px;font-size:17px;margin-bottom:27px}
+.btn-row{display:flex;gap:13px;flex-wrap:wrap}
+.hero-note{margin-top:25px;color:#aab2bd;font-size:12px;letter-spacing:2px}
+section{padding:82px 0}
+.section-heading{text-align:center;margin-bottom:42px}
+.section-heading h2{font-size:clamp(30px,4vw,43px);line-height:1.2;margin:10px 0}
+.section-heading h2 span{color:var(--orange)}
+.section-heading p{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:.25s}
+.card:hover{transform:translateY(-5px);border-color:var(--orange)}
+.card-body{padding:22px}
+.card h3{font-size:21px;margin-bottom:8px}
+.card p{color:var(--muted);font-size:14px}
+.card .card-kicker{color:var(--orange);font-weight:700;font-size:14px;margin-bottom:9px}
+.service-icon{height:150px;display:grid;place-items:center;background:linear-gradient(135deg,#1b222b,#101318);font-size:52px;color:var(--orange)}
+.price{font-size:32px;font-weight:800;color:var(--orange);margin:12px 0}
+.price small{font-size:13px;color:var(--muted);font-weight:400}
+.membership-card{padding:28px}
+.membership-card.featured{border-color:var(--orange);box-shadow:0 0 0 1px rgba(255,122,24,.12)}
+.membership-card ul{list-style:none;margin:18px 0 24px;color:#c3cad3;font-size:14px}
+.membership-card li{padding:7px 0}
+.membership-card li:before{content:"✓";color:var(--orange);margin-right:10px;font-weight:bold}
+.trainer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.trainer-card img{width:100%;height:330px;object-fit:cover;object-position:center top;background:#20242a}
+.trainer-card .card-body{text-align:center}
+.trainer-card .role{color:var(--orange);font-weight:700;font-size:14px;margin:5px 0}
+.facilities-section{background:#0b0d10}
+.facilities-container{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:25px;max-width:1200px;margin:40px auto 0}
+.facility-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;overflow:hidden;transition:.3s}
+.facility-card:hover{transform:translateY(-5px);border-color:var(--orange)}
+.facility-image{width:100%;height:350px;background:#11151b;overflow:hidden}
+.facility-image img{width:100%;height:100%;display:block;object-fit:cover;object-position:center}
+.facility-content{padding:20px}
+.facility-content h3{font-size:22px;margin-bottom:8px}
+.facility-content p{color:var(--orange);font-size:15px}
+.about-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:45px;align-items:center}
+.about-images{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}
+.about-images img{width:100%;height:250px;object-fit:cover;border-radius:12px;background:#15191f}
+.about-images img:first-child{grid-row:span 2;height:512px}
+.about-copy h2{font-size:clamp(30px,4vw,42px);margin:12px 0 18px}
+.about-copy p{color:var(--muted);margin-bottom:18px}
+.feature-list{list-style:none;color:#d5d9df;margin:20px 0}
+.feature-list li{margin:10px 0}
+.feature-list li:before{content:"✓";color:var(--orange);font-weight:bold;margin-right:10px}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:25px}
+.contact-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px}
+.contact-panel h3{font-size:22px;margin-bottom:18px}
+.contact-item{margin:14px 0}
+.contact-item strong{display:block;color:var(--orange);font-size:14px}
+.contact-item span,.contact-item a{color:#d2d7df;font-size:14px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+form .full{grid-column:1/-1}
+label{display:block;color:#cbd1d9;font-size:13px;margin-bottom:6px}
+input,select,textarea{width:100%;padding:12px 13px;background:#090b0e;border:1px solid #343b45;border-radius:7px;color:white;font:inherit}
+textarea{min-height:115px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--orange);border-color:var(--orange)}
+.form-message{grid-column:1/-1;color:var(--orange);font-size:14px}
+.footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:13px}
+.footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.footer .brand{font-size:19px}
+.footer .brand img{width:32px;height:32px}
+.notice{font-size:12px;color:#8e98a5;margin-top:12px}
+@media(max-width:950px){.nav-links{gap:13px}.nav-actions .btn{padding:10px 13px}.about-grid{grid-template-columns:1fr}.about-images{max-width:700px}.cards,.trainer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.nav-inner{min-height:68px}.menu-toggle{display:block}.nav-links{display:none;position:absolute;left:0;right:0;top:68px;background:#0b0d10;padding:20px 5%;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start}.nav-links.open{display:flex}.nav-actions{margin-left:auto}.nav-actions .btn-outline{display:none}.brand{font-size:20px}.brand img{width:38px;height:38px}.hero{min-height:540px}.hero-content{padding:70px 0}.cards,.trainer-grid,.facilities-container,.contact-grid{grid-template-columns:1fr}.facility-image{height:280px}.trainer-card img{height:360px}section{padding:65px 0}form{grid-template-columns:1fr}.form-message{grid-column:auto}.about-images img{height:200px}.about-images img:first-child{height:412px}}
+</style>
+</head>
+<body>
+<header class="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="#home" aria-label="FitZone Gym home">
+      <img src="/images/fitzone-logo.png" alt="FitZone Gym logo" onerror="this.style.display='none'">
+      <span style="color:#f5f7fa">FitZone <span>Gym</span></span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
+    <nav class="nav-links" id="navLinks">
+      <a href="#home" class="active">Home</a><a href="#services">Services</a><a href="#membership">Membership</a><a href="#trainers">Trainers</a><a href="#about">About</a><a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-actions"><a href="login.html" class="btn btn-outline">Login</a><a class="btn" href="#membership">Join Now</a></div>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="home">
+  <div class="container hero-content">
+    <div class="eyebrow">Welcome to FitZone Gym</div>
+    <h1>BUILD YOUR <span class="highlight">BEST</span><br>SELF</h1>
+    <p><strong>Your Fitness Journey Starts Here</strong><br>Build strength, improve your stamina. Train with experienced coaches and become the strongest version of yourself.</p>
+    <div class="btn-row"><a class="btn" href="#membership">Join Our Gym →</a><a class="btn btn-outline" href="#services">Explore Services</a></div>
+    <div class="hero-note">TRAIN • EAT • SLEEP • REPEAT</div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="container">
+    <div class="section-heading"><span class="section-tag">WHAT WE OFFER</span><h2>Our <span>Services</span></h2><p>Training options to help you reach your fitness goals.</p></div>
+    <div class="cards">
+      <article class="card"><div class="service-icon">🏋️</div><div class="card-body"><h3>Strength Training</h3><p>Build strength and muscle with structured resistance training and expert guidance.</p></div></article>
+      <article class="card"><div class="service-icon">⚡</div><div class="card-body"><h3>Personal Training</h3><p>One-to-one coaching with a plan designed around your goals and fitness level.</p></div></article>
+      <article class="card"><div class="service-icon">🤸</div><div class="card-body"><h3>Group Training</h3><p>Enjoy motivating group workouts and stay consistent with fellow members.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section id="membership" style="background:#0b0d10">
+  <div class="container">
+    <div class="section-heading"><span class="section-tag">CHOOSE YOUR PLAN</span><h2>Gym <span>Membership</span></h2><p>Flexible plans for every fitness journey.</p></div>
+    <div class="cards">
+      <article class="card membership-card"><h3>Monthly</h3><p>Start building your routine.</p><div class="price">₹1,500 <small>/ month</small></div><ul><li>Gym floor access</li><li>Basic fitness assessment</li><li>Locker access</li></ul><a class="btn btn-outline" href="#contact">Enquire Now</a></article>
+      <article class="card membership-card featured"><h3>Quarterly</h3><p>Stay consistent and save.</p><div class="price">₹4,000 <small>/ 3 months</small></div><ul><li>Gym floor access</li><li>Fitness assessment</li><li>Group training sessions</li></ul><a class="btn" href="#contact">Enquire Now</a></article>
+      <article class="card membership-card"><h3>Annual</h3><p>Make fitness a lifestyle.</p><div class="price">₹12,000 <small>/ year</small></div><ul><li>Gym floor access</li><li>Fitness assessment</li><li>Selected group classes</li></ul><a class="btn btn-outline" href="#contact">Enquire Now</a></article>
+    </div>
+    <p class="notice">Sample project pricing. Update these rates to match your actual gym.</p>
+  </div>
+</section>
+
+<section id="trainers">
+  <div class="container">
+    <div class="section-heading"><span class="section-tag">MEET OUR TEAM</span><h2>Expert <span>Trainers</span></h2><p>Get guidance from our experienced fitness professionals.</p></div>
+    <div class="trainer-grid">
+      <article class="card trainer-card"><img src="/images/trainer1.jpg" alt="Arjun Kumar, strength trainer"><div class="card-body"><h3>Arjun Kumar</h3><div class="role">Strength Trainer</div><p>Strength and muscle building</p></div></article>
+      <article class="card trainer-card"><img src="/images/trainer2.jpg" alt="Priya Sharma, personal fitness trainer"><div class="card-body"><h3>Priya Sharma</h3><div class="role">Personal Fitness Trainer</div><p>Personal training and fitness coaching</p></div></article>
+      <article class="card trainer-card"><img src="/images/trainer3.jpg" alt="Rahul Raj, fitness coach"><div class="card-body"><h3>Rahul Raj</h3><div class="role">Fitness Coach</div><p>Cardio and body transformation</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="facilities-section" id="facilities">
+  <div class="container">
+    <div class="section-heading"><span class="section-tag">OUR FACILITIES</span><h2>Inside <span>FitZone</span></h2><p>Explore our gym facilities and training environment.</p></div>
+    <div class="facilities-container">
+      <article class="facility-card"><div class="facility-image"><img src="/images/group-training.jpg" alt="FitZone group training" onerror="this.style.display='none'"></div><div class="facility-content"><h3>Group Training</h3><p>Workout sessions with other members</p></div></article>
+      <article class="facility-card"><div class="facility-image"><img src="/images/gym.png.jpeg" alt="FitZone gym facility and equipment" onerror="this.onerror=null;this.src='/images/gym-interior.jpg'"></div><div class="facility-content"><h3>Gym Facility</h3><p>Modern equipment and workout space</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="container about-grid">
+    <div class="about-images">
+      <img src="/images/gym-interior.jpg" alt="FitZone gym interior">
+      <img src="/images/gym-training.jpg" alt="Fitness training at FitZone">
+      <img src="/images/gym.png.jpeg" alt="FitZone gym equipment" onerror="this.onerror=null;this.src='/images/gym-interior.jpg'">
+    </div>
+    <div class="about-copy"><span class="section-tag">ABOUT FITZONE</span><h2>Make Your Body <span class="highlight">Stronger</span></h2><p>FitZone Gym is a fitness destination designed to help you improve your strength, stamina and confidence.</p><p>Our gym offers modern equipment, experienced trainers and a motivating workout environment.</p><ul class="feature-list"><li>Modern Gym Equipment</li><li>Experienced Fitness Trainers</li><li>Separate training options for men and women</li><li>Personal Training Available</li><li>Clean and hygienic environment</li></ul><a class="btn" href="#contact">Contact Us</a></div>
+  </div>
+</section>
+
+<section id="contact" style="background:#0b0d10">
+  <div class="container">
+    <div class="section-heading"><span class="section-tag">GET IN TOUCH</span><h2>Contact <span>FitZone</span></h2><p>Ask about memberships, personal training or a gym visit.</p></div>
+    <div class="contact-grid">
+      <div class="contact-panel"><h3>Visit Our Gym</h3>
+        <div class="contact-item"><strong>Address</strong><span>FitZone Gym, Velachery Main Road, near Phoenix Marketcity, Velachery, Chennai, Tamil Nadu 600042, India</span></div>
+        <div class="contact-item"><strong>Opening Hours</strong><span>Monday – Saturday: 5:30 AM – 10:00 PM<br>Sunday: 6:00 AM – 12:00 PM</span></div>
+        <div class="contact-item"><strong>Phone</strong><a href="tel:+919876543210">+91 98765 43210</a></div>
+        <div class="contact-item"><strong>Email</strong><a href="mailto:info@fitzonegym.example">info@fitzonegym.example</a></div>
+        <div class="contact-item"><strong>Personal Training</strong><span>Ask us about personal coaching and group sessions.</span></div>
+        <p class="notice">Demo contact details for your project. Replace the address, phone and email with real gym details before publishing.</p>
+      </div>
+      <div class="contact-panel"><h3>Send an Enquiry</h3>
+        <form id="enquiryForm">
+          <div><label for="name">Full Name</label><input id="name" name="name" required placeholder="Your name"></div>
+          <div><label for="phone">Phone Number</label><input id="phone" name="phone" required type="tel" placeholder="Your phone number"></div>
+          <div class="full"><label for="email">Email Address</label><input id="email" name="email" type="email" placeholder="you@example.com"></div>
+          <div class="full"><label for="interest">Interested In</label><select id="interest" name="interest"><option>Membership</option><option>Personal Training</option><option>Group Training</option><option>Gym Visit</option></select></div>
+          <div class="full"><label for="message">Message</label><textarea id="message" name="message" placeholder="How can we help?"></textarea></div>
+          <div class="full"><button class="btn" type="submit">Submit Enquiry</button></div>
+          <div class="form-message" id="formMessage" role="status"></div>
+        </form>
+        <p class="notice">This front-end demo displays a confirmation only. A backend/API is needed to store or email enquiries.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner"><a class="brand" href="#home"><img src="/images/fitzone-logo.png" alt="" onerror="this.style.display='none'">FitZone <span>Gym</span></a><p>© <span id="year"></span> FitZone Gym. All rights reserved.</p><p>Train • Eat • Sleep • Repeat</p></div>
+</footer>
+<script>
+const menuToggle=document.getElementById('menuToggle');
+const navLinks=document.getElementById('navLinks');
+menuToggle.addEventListener('click',()=>navLinks.classList.toggle('open'));
+navLinks.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>navLinks.classList.remove('open')));
+document.getElementById('year').textContent=new Date().getFullYear();
+document.getElementById('enquiryForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  document.getElementById('formMessage').textContent='Thank you! Your enquiry has been noted in this demo.';
+  this.reset();
+});
+</script>
+</body>
+</html>

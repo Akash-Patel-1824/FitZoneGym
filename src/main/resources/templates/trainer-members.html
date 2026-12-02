@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FitZone Trainer - My Members</title>
+
+    <style>
+        :root {
+            --bg: #08090b;
+            --panel: #11151b;
+            --panel2: #171c23;
+            --orange: #ff7a18;
+            --orange2: #ff9a3c;
+            --text: #f5f7fa;
+            --muted: #aab2bd;
+            --line: #292f38;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background:
+                linear-gradient(
+                    rgba(5, 6, 8, 0.88),
+                    rgba(5, 6, 8, 0.94)
+                ),
+                url('/images/gym-bg.png') center/cover fixed no-repeat;
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            background: rgba(8, 9, 11, 0.97);
+            border-bottom: 1px solid var(--line);
+            padding: 18px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            color: white;
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .brand span {
+            color: var(--orange);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 7px;
+            background: var(--orange);
+            color: #111;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--orange2);
+            transform: translateY(-2px);
+        }
+
+        .dashboard-btn {
+            background: transparent;
+            color: white;
+            border: 1px solid #626a75;
+        }
+
+        .dashboard-btn:hover {
+            color: var(--orange);
+            border-color: var(--orange);
+            background: transparent;
+        }
+
+        /* PAGE */
+
+        .container {
+            width: 92%;
+            max-width: 1450px;
+            margin: 35px auto;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .page-heading h1 span {
+            color: var(--orange);
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        /* SEARCH CARD */
+
+        .search-card {
+            background: rgba(17, 21, 27, 0.96);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        .search-heading {
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .search-heading span {
+            color: var(--orange);
+        }
+
+        .search-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .search-input {
+            flex: 1;
+            width: 100%;
+            padding: 14px 16px;
+            background: #090b0e;
+            border: 1px solid #343b45;
+            border-radius: 8px;
+            color: white;
+            font-size: 15px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--orange);
+            box-shadow: 0 0 0 2px rgba(255, 122, 24, 0.15);
+        }
+
+        .search-input::placeholder {
+            color: #8e98a5;
+        }
+
+        .search-btn {
+            background: var(--orange);
+            color: #111;
+        }
+
+        .clear-btn {
+            background: #292f38;
+            color: white;
+        }
+
+        .member-count {
+            color: var(--muted);
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .member-count strong {
+            color: var(--orange);
+        }
+
+        /* TABLE */
+
+        .table-card {
+            background: rgba(17, 21, 27, 0.97);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        .table-title {
+            font-size: 21px;
+            margin-bottom: 20px;
+        }
+
+        .table-title span {
+            color: var(--orange);
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1100px;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #090b0e;
+        }
+
+        th {
+            color: var(--orange);
+            font-size: 13px;
+            font-weight: bold;
+            text-align: left;
+            padding: 16px 13px;
+            border-bottom: 2px solid var(--orange);
+            white-space: nowrap;
+        }
+
+        td {
+            color: #e1e5eb;
+            padding: 15px 13px;
+            border-bottom: 1px solid var(--line);
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            transition: 0.2s;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 122, 24, 0.08);
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .active {
+            background: rgba(40, 167, 69, 0.15);
+            color: #55d982;
+            border: 1px solid rgba(40, 167, 69, 0.35);
+        }
+
+        .inactive {
+            background: rgba(220, 53, 69, 0.15);
+            color: #ff727f;
+            border: 1px solid rgba(220, 53, 69, 0.35);
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 30px;
+            color: var(--muted);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 700px) {
+            .navbar {
+                padding: 15px 4%;
+            }
+
+            .brand {
+                font-size: 20px;
+            }
+
+            .nav-buttons {
+                gap: 7px;
+            }
+
+            .btn {
+                padding: 9px 12px;
+                font-size: 12px;
+            }
+
+            .container {
+                width: 94%;
+                margin: 25px auto;
+            }
+
+            .page-heading h1 {
+                font-size: 26px;
+            }
+
+            .search-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-card,
+            .table-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="brand">
+        FitZone <span>Trainer</span>
+    </div>
+
+    <div class="nav-buttons">
+
+        <a th:href="@{/trainer/dashboard}"
+           class="btn dashboard-btn">
+            Dashboard
+        </a>
+
+        <a th:href="@{/logout}"
+           class="btn">
+            Logout
+        </a>
+
+    </div>
+
+</header>
+
+<div class="container">
+
+    <!-- PAGE TITLE -->
+
+    <div class="page-heading">
+
+        <h1>
+            My <span>Members</span>
+        </h1>
+
+        <p>
+            View and search members assigned to your trainer account.
+        </p>
+
+    </div>
+
+    <!-- SEARCH -->
+
+    <div class="search-card">
+
+        <h2 class="search-heading">
+            Search <span>Members</span>
+        </h2>
+
+        <div class="search-row">
+
+            <input type="text"
+                   id="memberSearch"
+                   class="search-input"
+                   placeholder="Search name, email, phone, plan or status...">
+
+            <button type="button"
+                    class="btn search-btn"
+                    onclick="searchMembers()">
+                Search
+            </button>
+
+            <button type="button"
+                    class="btn clear-btn"
+                    onclick="clearSearch()">
+                Clear
+            </button>
+
+        </div>
+
+        <p class="member-count">
+            Showing
+            <strong id="visibleCount">0</strong>
+            of
+            <strong id="totalCount">0</strong>
+            assigned members
+        </p>
+
+    </div>
+
+    <!-- MEMBER TABLE -->
+
+    <div class="table-card">
+
+        <h2 class="table-title">
+            Assigned <span>Member Details</span>
+        </h2>
+
+        <div class="table-wrapper">
+
+            <table id="memberTable">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Gender</th>
+                        <th>Membership Plan</th>
+                        <th>Fee</th>
+                        <th>Joining Date</th>
+                        <th>Expiry Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr class="member-row"
+                        th:each="member : ${memberList}">
+
+                        <td th:text="${member.id}"></td>
+
+                        <td th:text="${member.fullName}"></td>
+
+                        <td th:text="${member.email}"></td>
+
+                        <td th:text="${member.phone}"></td>
+
+                        <td th:text="${member.gender}"></td>
+
+                        <td th:text="${member.membershipPlan}"></td>
+
+                        <td th:text="${member.membershipFee}"></td>
+
+                        <td th:text="${member.joiningDate}"></td>
+
+                        <td th:text="${member.expiryDate}"></td>
+
+                        <td>
+                            <span class="status"
+                                  th:classappend="${member.status != null and member.status.toUpperCase() == 'ACTIVE' ? ' active' : ' inactive'}"
+                                  th:text="${member.status}">
+                                ACTIVE
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(memberList)}">
+                        <td colspan="10" class="empty-message">
+                            No members are assigned to you yet.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p id="noSearchResults"
+           class="empty-message"
+           style="display:none;">
+            No members found matching your search.
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+
+    const searchInput = document.getElementById("memberSearch");
+    const memberRows = document.querySelectorAll(".member-row");
+
+    const visibleCount = document.getElementById("visibleCount");
+    const totalCount = document.getElementById("totalCount");
+    const noSearchResults = document.getElementById("noSearchResults");
+
+    totalCount.textContent = memberRows.length;
+
+    function searchMembers() {
+
+        const searchText = searchInput.value
+            .toLowerCase()
+            .trim();
+
+        let visible = 0;
+
+        memberRows.forEach(function(row) {
+
+            const rowText = row.innerText.toLowerCase();
+
+            if (rowText.includes(searchText)) {
+
+                row.style.display = "";
+                visible++;
+
+            } else {
+
+                row.style.display = "none";
+
+            }
+
+        });
+
+        visibleCount.textContent = visible;
+
+        noSearchResults.style.display =
+            visible === 0 && memberRows.length > 0
+                ? "block"
+                : "none";
+    }
+
+    function clearSearch() {
+
+        searchInput.value = "";
+
+        searchMembers();
+
+        searchInput.focus();
+    }
+
+    searchInput.addEventListener("input", searchMembers);
+
+    searchMembers();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitZone - Membership Plan</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #10151f;
+            color: #f4f6fb;
+            min-height: 100vh;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .brand {
+            color: #ff762b;
+            font-size: 30px;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        .subtitle {
+            color: #b9c1d0;
+            font-size: 14px;
+        }
+
+        .btn {
+            display: inline-block;
+            border: none;
+            border-radius: 6px;
+            padding: 11px 17px;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-orange {
+            background: #ff762b;
+            color: white;
+        }
+
+        .btn-orange:hover {
+            background: #e65f16;
+        }
+
+        .btn-dark {
+            background: #252d3b;
+            color: white;
+        }
+
+        .btn-dark:hover {
+            background: #354052;
+        }
+
+        .form-card {
+            background: #1b2432;
+            border: 1px solid #303b4c;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        .form-title {
+            color: #ff762b;
+            font-size: 25px;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            color: #ff8a48;
+            font-size: 18px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #303b4c;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            color: #dce2ec;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 13px 14px;
+            background: #111824;
+            border: 1px solid #3a4659;
+            border-radius: 6px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #ff762b;
+            box-shadow: 0 0 0 2px rgba(255, 118, 43, 0.15);
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #8792a5;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        select option {
+            background: #111824;
+            color: white;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid #303b4c;
+        }
+
+        .form-actions button {
+            min-width: 150px;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full-width {
+                grid-column: auto;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .form-actions button,
+            .form-actions a {
+                width: 100%;
+                text-align: center;
+            }
+
+            .brand {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <div>
+            <div class="brand">FitZone Gym</div>
+            <div class="subtitle"
+                 th:text="${formTitle}">
+                Add New Membership Plan
+            </div>
+        </div>
+
+        <a th:href="@{/admin/membership-plans}"
+           class="btn btn-dark">
+            ← Back to Plans
+        </a>
+    </div>
+
+    <div class="form-card">
+
+        <h1 class="form-title"
+            th:text="${formTitle}">
+            Add Membership Plan
+        </h1>
+
+        <form th:action="@{/admin/membership-plans/save}"
+              th:object="${plan}"
+              method="post">
+
+            <input type="hidden" th:field="*{id}">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <h2 class="section-title">Membership Plan Information</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="planName">Plan Name *</label>
+                    <input type="text"
+                           id="planName"
+                           th:field="*{planName}"
+                           placeholder="Example: Monthly Plan"
+                           required
+                           maxlength="100">
+                </div>
+
+                <div class="form-group">
+                    <label for="durationMonths">Duration (Months) *</label>
+                    <input type="number"
+                           id="durationMonths"
+                           th:field="*{durationMonths}"
+                           placeholder="Enter duration"
+                           min="1"
+                           max="120"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="fee">Membership Fee (₹) *</label>
+                    <input type="number"
+                           id="fee"
+                           th:field="*{fee}"
+                           placeholder="Enter membership fee"
+                           min="0"
+                           step="0.01"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="status">Plan Status *</label>
+                    <select id="status"
+                            th:field="*{status}"
+                            required>
+                        <option value="ACTIVE">Active</option>
+                        <option value="INACTIVE">Inactive</option>
+                    </select>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="description">Description</label>
+                    <textarea id="description"
+                              th:field="*{description}"
+                              placeholder="Enter membership plan details..."
+                              maxlength="500"></textarea>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <a th:href="@{/admin/membership-plans}"
+                   class="btn btn-dark">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn btn-orange">
+                    Save Membership Plan
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+</body>
+</html>

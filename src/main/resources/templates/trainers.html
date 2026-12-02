@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FitZone - Trainers Management</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #08090b;
+            color: #f5f7fa;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #ff7a18;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #aab2bd;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .add-btn {
+            background: #ff7a18;
+            color: #111;
+        }
+
+        .dashboard-btn {
+            background: #343a40;
+        }
+
+        .search-section {
+            background: #11151b;
+            border: 1px solid #292f38;
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 25px;
+        }
+
+        .search-section h2 {
+            margin-bottom: 15px;
+            font-size: 21px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px;
+            background: #08090b;
+            color: white;
+            border: 1px solid #3a414b;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #ff7a18;
+        }
+
+        .result-count {
+            color: #aab2bd;
+            margin-top: 15px;
+        }
+
+        .table-container {
+            background: #11151b;
+            border: 1px solid #292f38;
+            border-radius: 10px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .table-container h2 {
+            margin-bottom: 20px;
+            color: #f5f7fa;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1100px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #292f38;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #252b34;
+            color: #ff7a18;
+        }
+
+        tbody tr {
+            transition: 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #1b222b;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #163c28;
+            color: #55d98a;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .edit-btn {
+            background: #087cf0;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 25px;
+            color: #aab2bd;
+        }
+
+        /* Delete confirmation popup */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 420px;
+            background: #171c23;
+            border: 1px solid #3a414b;
+            border-radius: 12px;
+            padding: 28px;
+            text-align: center;
+        }
+
+        .modal-box h2 {
+            color: #ff7a18;
+            margin-bottom: 12px;
+        }
+
+        .modal-box p {
+            color: #c3cad3;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .cancel-btn {
+            background: #343a40;
+        }
+
+        .confirm-delete-btn {
+            background: #dc3545;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 15px;
+            }
+
+            .top-bar {
+                align-items: flex-start;
+            }
+
+            .top-actions {
+                width: 100%;
+            }
+
+            .top-actions .btn {
+                flex: 1;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="top-bar">
+        <div>
+            <h1>Trainers Management</h1>
+            <p class="subtitle">
+                Manage FitZone gym trainers and their details.
+            </p>
+        </div>
+
+        <div class="top-actions">
+            <a href="/admin/trainers/add" class="btn add-btn">
+                + Add Trainer
+            </a>
+
+            <a href="/admin/dashboard" class="btn dashboard-btn">
+                Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-section">
+        <h2>Search Trainers</h2>
+
+        <input
+            type="text"
+            id="trainerSearch"
+            class="search-input"
+            placeholder="Search name, email, phone, specialization, experience, salary or status..."
+            onkeyup="searchTrainers()">
+
+        <p class="result-count" id="resultCount">
+            Showing trainers
+        </p>
+    </div>
+
+    <!-- Trainers table -->
+    <div class="table-container">
+
+        <h2>All Trainers</h2>
+
+        <table>
+            <thead>
+            <tr>
+                <th>No.</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Specialization</th>
+                <th>Experience</th>
+                <th>Salary (₹)</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+
+            <tbody id="trainerTable">
+
+            <tr th:each="trainer, loop : ${trainers}"
+                class="trainer-row">
+
+                <!-- Display sequence number, not database ID -->
+                <td th:text="${loop.index + 1}"></td>
+
+                <td th:text="${trainer.fullName}"></td>
+
+                <td th:text="${trainer.email}"></td>
+
+                <td th:text="${trainer.phone}"></td>
+
+                <td th:text="${trainer.specialization}"></td>
+
+                <td th:text="${trainer.experience}"></td>
+
+                <td th:text="${trainer.salary}"></td>
+
+                <td>
+                    <span class="status"
+                          th:text="${trainer.status}">
+                        ACTIVE
+                    </span>
+                </td>
+
+                <td>
+                    <div class="actions">
+
+                        <a th:href="@{/admin/trainers/edit/{id}(id=${trainer.id})}"
+                           class="btn edit-btn">
+                            Edit
+                        </a>
+
+                        <form th:action="@{/admin/trainers/delete/{id}(id=${trainer.id})}"
+                              method="post"
+                              class="delete-form">
+
+                            <input type="hidden"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+
+                            <button type="button"
+                                    class="btn delete-btn"
+                                    th:attr="data-trainer-name=${trainer.fullName}"
+                                    onclick="openDeletePopup(this)">
+                                Delete
+                            </button>
+
+                        </form>
+
+                    </div>
+                </td>
+
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(trainers)}">
+                <td colspan="9" class="empty-message">
+                    No trainers added yet.
+                </td>
+            </tr>
+
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+<!-- Delete confirmation popup -->
+<div class="modal" id="deleteModal">
+
+    <div class="modal-box">
+
+        <h2>Delete Trainer?</h2>
+
+        <p id="deleteMessage">
+            Are you sure you want to delete this trainer?
+        </p>
+
+        <div class="modal-actions">
+
+            <button type="button"
+                    class="btn cancel-btn"
+                    onclick="closeDeletePopup()">
+                Cancel
+            </button>
+
+            <button type="button"
+                    class="btn confirm-delete-btn"
+                    onclick="confirmDelete()">
+                Yes, Delete
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    let selectedDeleteForm = null;
+
+    function searchTrainers() {
+        const input = document
+            .getElementById("trainerSearch")
+            .value
+            .toLowerCase();
+
+        const rows = document.querySelectorAll(".trainer-row");
+
+        let visibleCount = 0;
+
+        rows.forEach(function(row) {
+            const rowText = row.innerText.toLowerCase();
+
+            if (rowText.includes(input)) {
+                row.style.display = "";
+                visibleCount++;
+            } else {
+                row.style.display = "none";
+            }
+        });
+
+        document.getElementById("resultCount").innerText =
+            "Showing " + visibleCount + " trainers";
+    }
+
+    function openDeletePopup(button) {
+        selectedDeleteForm = button.closest("form");
+
+        const trainerName =
+            button.getAttribute("data-trainer-name");
+
+        document.getElementById("deleteMessage").innerText =
+            "Are you sure you want to delete " +
+            trainerName + "?";
+
+        document.getElementById("deleteModal").style.display =
+            "flex";
+    }
+
+    function closeDeletePopup() {
+        document.getElementById("deleteModal").style.display =
+            "none";
+
+        selectedDeleteForm = null;
+    }
+
+    function confirmDelete() {
+        if (selectedDeleteForm) {
+            selectedDeleteForm.submit();
+        }
+    }
+
+    window.addEventListener("click", function(event) {
+        const modal = document.getElementById("deleteModal");
+
+        if (event.target === modal) {
+            closeDeletePopup();
+        }
+    });
+
+    // Show initial trainer count
+    document.addEventListener("DOMContentLoaded", function() {
+        searchTrainers();
+    });
+</script>
+
+</body>
+</html>

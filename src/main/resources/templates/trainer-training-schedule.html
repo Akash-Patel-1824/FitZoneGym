@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Training Schedule | FitZone</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #080d19;
+            color: white;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #ff7b35;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #aab5c8;
+        }
+
+        .btn {
+            display: inline-block;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .gray {
+            background: #374151;
+        }
+
+        .green {
+            background: #16a34a;
+        }
+
+        .blue {
+            background: #1685e8;
+        }
+
+        .message {
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            background: #123b2b;
+            color: #86efac;
+        }
+
+        .error {
+            background: #451c25;
+            color: #fda4af;
+        }
+
+        .sessions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .session-card {
+            background: #111c30;
+            border: 1px solid #25344e;
+            border-radius: 15px;
+            padding: 25px;
+        }
+
+        .session-card h2 {
+            color: #ff7b35;
+            margin-bottom: 10px;
+        }
+
+        .type {
+            color: #93c5fd;
+            margin-bottom: 18px;
+        }
+
+        .detail {
+            margin: 10px 0;
+            color: #dbe4f0;
+            font-size: 14px;
+        }
+
+        .detail strong {
+            color: #aab5c8;
+            display: inline-block;
+            min-width: 110px;
+        }
+
+        .status {
+            display: inline-block;
+            margin: 15px 0;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-SCHEDULED {
+            background: #3c2e14;
+            color: #fcd34d;
+        }
+
+        .status-COMPLETED {
+            background: #123b2b;
+            color: #86efac;
+        }
+
+        .status-CANCELLED {
+            background: #451c25;
+            color: #fda4af;
+        }
+
+        .notes {
+            background: #080d19;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 12px 0;
+            color: #cbd5e1;
+        }
+
+        .empty {
+            background: #111c30;
+            border-radius: 15px;
+            padding: 35px;
+            color: #aab5c8;
+            text-align: center;
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 750px) {
+            body {
+                padding: 15px;
+            }
+
+            .sessions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>My Training Schedule</h1>
+            <p class="subtitle">
+                View your assigned members and training sessions.
+            </p>
+        </div>
+
+        <a th:href="@{/trainer/dashboard}" class="btn gray">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div th:if="${successMessage}"
+         class="message success"
+         th:text="${successMessage}">
+    </div>
+
+    <div th:if="${errorMessage}"
+         class="message error"
+         th:text="${errorMessage}">
+    </div>
+
+    <div class="sessions">
+
+        <div class="session-card"
+             th:each="item : ${schedules}">
+
+            <h2 th:text="${item.sessionName}">
+                Training Session
+            </h2>
+
+            <p class="type"
+               th:text="${item.trainingType}">
+                Training Type
+            </p>
+
+            <div class="detail">
+                <strong>Member:</strong>
+                <span th:text="${item.memberName}"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Member Email:</strong>
+                <span th:text="${item.memberEmail}"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Date:</strong>
+                <span th:text="${item.sessionDate}"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Start Time:</strong>
+                <span th:text="${item.startTime}"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Duration:</strong>
+                <span th:text="${item.durationMinutes}"></span>
+                minutes
+            </div>
+
+            <div>
+                <span class="status"
+                      th:classappend="' status-' + ${item.status}"
+                      th:text="${item.status}">
+                </span>
+            </div>
+
+            <div class="detail"
+                 th:if="${item.completedAt != null}">
+                <strong>Completed:</strong>
+                <span th:text="${#temporals.format(item.completedAt, 'dd-MM-yyyy HH:mm')}"></span>
+            </div>
+
+            <div class="notes"
+                 th:if="${item.notes != null and !#strings.isEmpty(item.notes)}">
+
+                <strong>Notes</strong>
+                <p th:text="${item.notes}"></p>
+
+            </div>
+
+            <form th:if="${item.status != 'COMPLETED' and item.status != 'CANCELLED'}"
+                  th:action="@{/trainer/training-schedule/{id}/complete(id=${item.id})}"
+                  method="post"
+                  onsubmit="return confirm('Confirm that this training session is completed?');">
+
+                <button type="submit" class="btn green">
+                    Mark as Completed
+                </button>
+
+            </form>
+
+            <div th:if="${item.status == 'COMPLETED'}">
+                <button class="btn green" disabled>
+                    Training Completed
+                </button>
+            </div>
+
+        </div>
+
+        <div class="empty"
+             th:if="${#lists.isEmpty(schedules)}">
+
+            <h2>No Training Sessions</h2>
+
+            <p>
+                Admin has not assigned any training sessions to you yet.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+</body>
+</html>

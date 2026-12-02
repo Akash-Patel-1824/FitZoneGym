@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FitZone Training Schedule</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #08090b;
+            color: #f5f7fa;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: auto;
+        }
+
+        header {
+            background: #11151b;
+            border: 1px solid #292f38;
+            padding: 20px 30px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        header h2 {
+            color: #ff7a18;
+        }
+
+        .dashboard-btn {
+            background: #ff7a18;
+            color: #111;
+            padding: 11px 18px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .dashboard-btn:hover {
+            background: #ff9a3c;
+        }
+
+        h1 {
+            color: #ff7a18;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #aab2bd;
+            margin-bottom: 25px;
+        }
+
+        .search-section,
+        .table-container {
+            background: #11151b;
+            border: 1px solid #292f38;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .search-section h2,
+        .table-container h2 {
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 13px;
+            background: #08090b;
+            border: 1px solid #3a414b;
+            color: white;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #ff7a18;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .filters select {
+            width: 100%;
+            padding: 12px;
+            background: #08090b;
+            color: white;
+            border: 1px solid #3a414b;
+            border-radius: 6px;
+        }
+
+        .result-count {
+            color: #aab2bd;
+            margin-top: 15px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        th {
+            background: #252b34;
+            color: #ff7a18;
+            padding: 14px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #292f38;
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            transition: 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #1b222b;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #163c28;
+            color: #55d98a;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 25px;
+            color: #aab2bd;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .filters {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h2>FITZONE TRAINER</h2>
+
+        <a href="/trainer/dashboard" class="dashboard-btn">
+            Dashboard
+        </a>
+    </header>
+
+    <h1>Training Schedule</h1>
+
+    <p class="subtitle">
+        View and search your gym training sessions.
+    </p>
+
+    <!-- Search and Filters -->
+    <div class="search-section">
+
+        <h2>Search Sessions</h2>
+
+        <input
+            type="text"
+            id="scheduleSearch"
+            class="search-input"
+            placeholder="Search session, training type, day, time or duration..."
+        >
+
+        <div class="filters">
+
+            <select id="dayFilter">
+                <option value="">All Days</option>
+            </select>
+
+            <select id="typeFilter">
+                <option value="">All Training Types</option>
+            </select>
+
+        </div>
+
+        <p class="result-count" id="resultCount">
+            Showing sessions
+        </p>
+
+    </div>
+
+    <!-- Schedule Table -->
+    <div class="table-container">
+
+        <h2>My Training Sessions</h2>
+
+        <table id="scheduleTable">
+
+            <thead>
+            <tr>
+                <th>No.</th>
+                <th>Session</th>
+                <th>Training Type</th>
+                <th>Day</th>
+                <th>Time</th>
+                <th>Duration</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr class="schedule-row">
+                <td>1</td>
+                <td>Session 1</td>
+                <td>Weight Training</td>
+                <td>Monday</td>
+                <td>7:00 AM</td>
+                <td>60 Minutes</td>
+                <td><span class="status">Scheduled</span></td>
+            </tr>
+
+            <tr class="schedule-row">
+                <td>2</td>
+                <td>Session 2</td>
+                <td>Cardio</td>
+                <td>Wednesday</td>
+                <td>8:00 AM</td>
+                <td>45 Minutes</td>
+                <td><span class="status">Scheduled</span></td>
+            </tr>
+
+            <tr class="schedule-row">
+                <td>3</td>
+                <td>Session 3</td>
+                <td>Personal Training</td>
+                <td>Friday</td>
+                <td>6:00 PM</td>
+                <td>60 Minutes</td>
+                <td><span class="status">Scheduled</span></td>
+            </tr>
+
+            </tbody>
+
+        </table>
+
+        <div class="no-results" id="noResults">
+            No training sessions found.
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    const searchInput = document.getElementById("scheduleSearch");
+    const dayFilter = document.getElementById("dayFilter");
+    const typeFilter = document.getElementById("typeFilter");
+    const resultCount = document.getElementById("resultCount");
+    const noResults = document.getElementById("noResults");
+
+    const rows = Array.from(
+        document.querySelectorAll(".schedule-row")
+    );
+
+    function addFilterOptions(selectElement, columnIndex) {
+        const values = new Set();
+
+        rows.forEach(row => {
+            const value = row.cells[columnIndex]
+                .textContent.trim();
+
+            if (value) {
+                values.add(value);
+            }
+        });
+
+        Array.from(values)
+            .sort()
+            .forEach(value => {
+                const option = document.createElement("option");
+
+                option.value = value.toLowerCase();
+                option.textContent = value;
+
+                selectElement.appendChild(option);
+            });
+    }
+
+    // Day column is 3, Training Type column is 2
+    addFilterOptions(dayFilter, 3);
+    addFilterOptions(typeFilter, 2);
+
+    function filterSchedule() {
+        const search = searchInput.value.toLowerCase().trim();
+        const selectedDay = dayFilter.value;
+        const selectedType = typeFilter.value;
+
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const rowText = row.textContent.toLowerCase();
+
+            const day = row.cells[3].textContent
+                .trim().toLowerCase();
+
+            const type = row.cells[2].textContent
+                .trim().toLowerCase();
+
+            const matchesSearch = rowText.includes(search);
+            const matchesDay = !selectedDay || day === selectedDay;
+            const matchesType = !selectedType || type === selectedType;
+
+            const show =
+                matchesSearch &&
+                matchesDay &&
+                matchesType;
+
+            row.style.display = show ? "" : "none";
+
+            if (show) {
+                visibleCount++;
+            }
+        });
+
+        resultCount.textContent =
+            "Showing " + visibleCount + " sessions";
+
+        noResults.style.display =
+            visibleCount === 0 ? "block" : "none";
+    }
+
+    searchInput.addEventListener("input", filterSchedule);
+    dayFilter.addEventListener("change", filterSchedule);
+    typeFilter.addEventListener("change", filterSchedule);
+
+    filterSchedule();
+</script>
+
+</body>
+</html>

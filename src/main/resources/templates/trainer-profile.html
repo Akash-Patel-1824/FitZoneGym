@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | FitZone Trainer</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #080d19;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #080d19;
+            border-bottom: 1px solid #26344b;
+            padding: 20px 5%;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            color: #ff7b35;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .logo span {
+            color: white;
+        }
+
+        .dashboard-btn {
+            background: #ff7b35;
+            color: white;
+            text-decoration: none;
+            padding: 11px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .dashboard-btn:hover {
+            background: #e65e1b;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 40px auto;
+        }
+
+        .page-heading {
+            margin-bottom: 30px;
+        }
+
+        .page-heading h1 {
+            color: #ff7b35;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .page-heading p {
+            color: #aab5c8;
+            line-height: 1.6;
+        }
+
+        .profile-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 25px;
+        }
+
+        .profile-summary {
+            background: linear-gradient(145deg, #17263d, #203b5c);
+            border: 1px solid #304665;
+            border-top: 5px solid #ff7b35;
+            border-radius: 18px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            margin: 0 auto 20px;
+
+            background: linear-gradient(135deg, #ff7b35, #1685e8);
+            font-size: 48px;
+        }
+
+        .profile-summary h2 {
+            color: white;
+            font-size: 23px;
+            margin-bottom: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-summary .email {
+            color: #cbd5e1;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-badge {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 8px 16px;
+            border-radius: 20px;
+
+            background: #123b2b;
+            color: #86efac;
+
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .profile-details {
+            background: linear-gradient(145deg, #17263d, #203b5c);
+            border: 1px solid #304665;
+            border-top: 5px solid #1685e8;
+            border-radius: 18px;
+            padding: 30px;
+        }
+
+        .profile-details h2 {
+            color: #ff7b35;
+            font-size: 24px;
+            margin-bottom: 25px;
+        }
+
+        .detail-row {
+            display: grid;
+            grid-template-columns: 170px 1fr;
+            gap: 15px;
+
+            padding: 17px 0;
+            border-bottom: 1px solid #344963;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: #ff9a5c;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .detail-value {
+            color: #e2e8f0;
+            font-size: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .footer {
+            text-align: center;
+            color: #7f8da3;
+            padding: 35px 15px;
+            margin-top: 40px;
+            border-top: 1px solid #1d2a40;
+            font-size: 14px;
+        }
+
+        @media (max-width: 800px) {
+            .profile-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-summary {
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .detail-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .page-heading h1 {
+                font-size: 27px;
+            }
+
+            .profile-details {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">
+        FITZONE <span>TRAINER</span>
+    </div>
+
+    <a th:href="@{/trainer/dashboard}"
+       class="dashboard-btn">
+        Dashboard
+    </a>
+
+</header>
+
+<main class="container">
+
+    <div class="page-heading">
+        <h1>My Profile</h1>
+
+        <p>
+            View your trainer account and professional information.
+        </p>
+    </div>
+
+    <div class="profile-layout">
+
+        <!-- Profile Summary -->
+        <section class="profile-summary">
+
+            <div class="profile-avatar">
+                👤
+            </div>
+
+            <h2 th:text="${trainer.fullName}">
+                Trainer Name
+            </h2>
+
+            <p class="email"
+               th:text="${trainer.email}">
+                trainer@example.com
+            </p>
+
+            <span class="profile-badge"
+                  th:text="${trainer.status}">
+                Active
+            </span>
+
+        </section>
+
+        <!-- Profile Details -->
+        <section class="profile-details">
+
+            <h2>Personal & Professional Details</h2>
+
+            <div class="detail-row">
+                <div class="detail-label">Full Name</div>
+                <div class="detail-value"
+                     th:text="${trainer.fullName}">
+                    Trainer Name
+                </div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-label">Email</div>
+                <div class="detail-value"
+                     th:text="${trainer.email}">
+                    trainer@example.com
+                </div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-label">Phone</div>
+                <div class="detail-value"
+                     th:text="${trainer.phone}">
+                    Phone Number
+                </div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-label">Specialization</div>
+                <div class="detail-value"
+                     th:text="${trainer.specialization}">
+                    Specialization
+                </div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-label">Experience</div>
+                <div class="detail-value"
+                     th:text="${trainer.experience}">
+                    Experience
+                </div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-label">Salary</div>
+                <div class="detail-value"
+                     th:text="${trainer.salary}">
+                    Salary
+                </div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-label">Status</div>
+                <div class="detail-value"
+                     th:text="${trainer.status}">
+                    Active
+                </div>
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<footer class="footer">
+    © 2026 FitZone Gym Management System
+</footer>
+
+</body>
+</html>

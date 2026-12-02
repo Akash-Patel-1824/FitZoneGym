@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FitZone Add Trainer</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            color: #e63946;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 13px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            font-size: 15px;
+        }
+
+        .save-btn {
+            background: #ff6b35;
+            color: white;
+        }
+
+        .save-btn:hover {
+            background: #e63946;
+        }
+
+        .cancel-btn {
+            background: #333;
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1 th:text="${trainer.id == null ? 'Add Trainer' : 'Edit Trainer'}">
+        Add Trainer
+    </h1>
+
+    <form th:action="@{/admin/trainers/save}"
+          th:object="${trainer}"
+          method="post">
+
+        <input type="hidden" th:field="*{id}">
+
+        <input type="hidden"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}">
+
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text"
+                   th:field="*{fullName}"
+                   placeholder="Enter trainer full name"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email"
+                   th:field="*{email}"
+                   placeholder="Enter email address"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Phone</label>
+            <input type="tel"
+                   th:field="*{phone}"
+                   placeholder="Enter phone number"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Specialization</label>
+            <select th:field="*{specialization}" required>
+                <option value="">Select Specialization</option>
+                <option value="Weight Training">Weight Training</option>
+                <option value="Personal Training">Personal Training</option>
+                <option value="Yoga">Yoga</option>
+                <option value="Cardio">Cardio</option>
+                <option value="CrossFit">CrossFit</option>
+                <option value="General Fitness">General Fitness</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Experience</label>
+            <input type="text"
+                   th:field="*{experience}"
+                   placeholder="Example: 3 years"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Monthly Salary (₹)</label>
+            <input type="number"
+                   th:field="*{salary}"
+                   min="0"
+                   step="0.01"
+                   placeholder="Enter monthly salary"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Status</label>
+            <select th:field="*{status}" required>
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+            </select>
+        </div>
+
+        <div class="buttons">
+            <button type="submit" class="btn save-btn">
+                Save Trainer
+            </button>
+
+            <a href="/admin/trainers" class="btn cancel-btn">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+</body>
+</html>

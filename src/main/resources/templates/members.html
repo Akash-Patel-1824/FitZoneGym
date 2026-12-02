@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitZone Gym - Members</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #101010;
+            color: #ffffff;
+        }
+
+        .navbar {
+            background: #1b1b1b;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            color: #ff6b35;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 18px;
+            font-weight: bold;
+        }
+
+        .navbar a:hover {
+            color: #ff6b35;
+        }
+
+        .container {
+            width: 95%;
+            margin: 35px auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #ff6b35;
+            margin: 0 0 10px;
+        }
+
+        .subtitle {
+            color: #cccccc;
+            margin: 0;
+        }
+
+        .btn {
+            display: inline-block;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .btn-add {
+            background: #ff6b35;
+        }
+
+        .btn-edit {
+            background: #1684d4;
+        }
+
+        .btn-renew {
+            background: #28a745;
+        }
+
+        /* Renew button disabled for ACTIVE / INACTIVE members */
+        .btn-renew-disabled {
+            background: #555;
+            color: #aaa;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .btn-delete {
+            background: #e74c3c;
+        }
+
+        .btn-cancel {
+            background: #555;
+        }
+
+        .btn:hover:not(:disabled) {
+            opacity: 0.85;
+        }
+
+        .section {
+            background: #1b1b1b;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 1px solid #333;
+        }
+
+        .section h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 13px;
+            background: #111;
+            border: 1px solid #444;
+            color: white;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .filters select {
+            width: 100%;
+            padding: 12px;
+            background: #111;
+            border: 1px solid #444;
+            color: white;
+            border-radius: 6px;
+        }
+
+        .count {
+            margin-top: 18px;
+            color: #ccc;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1200px;
+        }
+
+        thead {
+            background: #30343a;
+        }
+
+        th {
+            color: #ff6b35;
+            text-align: left;
+            padding: 14px 12px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #333;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #262626;
+        }
+
+        .status-active {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 15px;
+            background: #164d2c;
+            color: #70e09a;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-inactive {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 15px;
+            background: #4b5563;
+            color: #d1d5db;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-expired {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 15px;
+            background: #5b1b1b;
+            color: #ff7777;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .expiry-date {
+            color: #ff5c5c;
+            font-weight: bold;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .actions .btn {
+            padding: 8px 11px;
+        }
+
+        .no-records {
+            text-align: center;
+            padding: 25px;
+            color: #ccc;
+        }
+
+        /* Delete confirmation popup */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+
+        .modal-box {
+            background: #222;
+            border: 1px solid #444;
+            border-radius: 12px;
+            padding: 30px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-box h2 {
+            color: #ff6b35;
+            margin-top: 0;
+        }
+
+        .modal-box p {
+            color: #ddd;
+            line-height: 1.6;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 900px) {
+            .filters {
+                grid-template-columns: repeat(2, minmax(150px, 1fr));
+            }
+        }
+
+        @media (max-width: 550px) {
+            .filters {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                padding: 15px;
+            }
+
+            .navbar a {
+                margin-left: 8px;
+            }
+
+            .container {
+                width: 96%;
+            }
+
+            .section {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">FITZONE GYM</div>
+
+    <div>
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/members">Members</a>
+        <a href="/admin/trainers">Trainers</a>
+        <a href="/admin/membership-plans">Plans</a>
+        <a href="/admin/attendance">Attendance</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div class="page-header">
+        <div>
+            <h1>Members Management</h1>
+            <p class="subtitle">
+                Manage your gym members and membership details.
+            </p>
+        </div>
+
+        <a href="/admin/members/add" class="btn btn-add">
+            + Add New Member
+        </a>
+    </div>
+
+    <!-- Search and filters -->
+    <div class="section">
+        <h2>Search and Filter Members</h2>
+
+        <input type="text"
+               id="memberSearch"
+               class="search-input"
+               placeholder="Search name, email, phone, gender, plan, fee, dates, trainer or status...">
+
+        <div class="filters">
+
+            <select id="genderFilter">
+                <option value="">All Genders</option>
+            </select>
+
+            <select id="planFilter">
+                <option value="">All Membership Plans</option>
+            </select>
+
+            <select id="trainerFilter">
+                <option value="">All Trainers</option>
+            </select>
+
+            <select id="statusFilter">
+                <option value="">All Statuses</option>
+            </select>
+
+        </div>
+
+        <p class="count" id="memberCount">
+            Showing members
+        </p>
+    </div>
+
+    <!-- Members table -->
+    <div class="section">
+        <h2>All Members</h2>
+
+        <div class="table-container">
+            <table id="membersTable">
+
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Gender</th>
+                    <th>Membership Plan</th>
+                    <th>Fee (₹)</th>
+                    <th>Joining Date</th>
+                    <th>Expiry Date</th>
+                    <th>Assigned Trainer</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="member : ${members}">
+
+                    <td th:text="${member.id}"></td>
+
+                    <td th:text="${member.fullName}"></td>
+                    <td th:text="${member.email}"></td>
+                    <td th:text="${member.phone}"></td>
+                    <td th:text="${member.gender}"></td>
+                    <td th:text="${member.membershipPlan}"></td>
+
+                    <td th:text="'₹' + ${member.membershipFee}"></td>
+
+                    <td th:text="${member.joiningDate}"></td>
+
+                    <td class="expiry-date"
+                        th:text="${member.expiryDate}">
+                    </td>
+
+                    <td th:text="${member.trainerEmail == null or member.trainerEmail == '' ? 'Not Assigned' : member.trainerEmail}">
+                    </td>
+
+                    <!-- Status color -->
+                    <td>
+                        <span th:text="${member.status}"
+                              th:class="${member.status != null and member.status.equalsIgnoreCase('ACTIVE') ? 'status-active' :
+                                          (member.status != null and member.status.equalsIgnoreCase('EXPIRED') ? 'status-expired' : 'status-inactive')}">
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td>
+                        <div class="actions">
+
+                            <!-- Renew enabled only when status is EXPIRED -->
+                            <a th:if="${member.status != null and member.status.equalsIgnoreCase('EXPIRED')}"
+                               th:href="@{/admin/members/renew/{id}(id=${member.id})}"
+                               class="btn btn-renew">
+                                Renew
+                            </a>
+
+                            <!-- Renew disabled for ACTIVE and INACTIVE -->
+                            <button th:unless="${member.status != null and member.status.equalsIgnoreCase('EXPIRED')}"
+                                    type="button"
+                                    class="btn btn-renew btn-renew-disabled"
+                                    disabled>
+                                Renew
+                            </button>
+
+                            <a th:href="@{/admin/members/edit/{id}(id=${member.id})}"
+                               class="btn btn-edit">
+                                Edit
+                            </a>
+
+                            <button type="button"
+                                    class="btn btn-delete delete-member-btn"
+                                    th:attr="data-id=${member.id},
+                                             data-name=${member.fullName}">
+                                Delete
+                            </button>
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <p class="no-records"
+           id="noMembersMessage"
+           style="display:none;">
+            No members found.
+        </p>
+    </div>
+
+</div>
+
+<!-- Delete confirmation popup -->
+<div class="modal-overlay" id="deleteModal">
+
+    <div class="modal-box">
+
+        <h2>Confirm Delete</h2>
+
+        <p>
+            Are you sure you want to delete
+            <strong id="deleteMemberName"></strong>?
+        </p>
+
+        <p>This action cannot be undone.</p>
+
+        <div class="modal-buttons">
+
+            <button type="button"
+                    class="btn btn-cancel"
+                    id="cancelDelete">
+                Cancel
+            </button>
+
+            <button type="button"
+                    class="btn btn-delete"
+                    id="confirmDelete">
+                Confirm Delete
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- Delete form with CSRF -->
+<form id="deleteMemberForm" method="post">
+    <input type="hidden"
+           th:name="${_csrf.parameterName}"
+           th:value="${_csrf.token}">
+</form>
+
+<script>
+    const searchInput = document.getElementById("memberSearch");
+
+    const genderFilter = document.getElementById("genderFilter");
+    const planFilter = document.getElementById("planFilter");
+    const trainerFilter = document.getElementById("trainerFilter");
+    const statusFilter = document.getElementById("statusFilter");
+
+    const memberCount = document.getElementById("memberCount");
+    const noMembersMessage = document.getElementById("noMembersMessage");
+
+    const table = document.getElementById("membersTable");
+    const rows = Array.from(table.querySelectorAll("tbody tr"));
+
+    const deleteModal = document.getElementById("deleteModal");
+    const deleteMemberName = document.getElementById("deleteMemberName");
+    const deleteMemberForm = document.getElementById("deleteMemberForm");
+
+    let selectedMemberId = null;
+
+    // Column positions:
+    // Gender = 4, Plan = 5, Trainer = 9, Status = 10
+
+    function addFilterOptions(selectElement, columnIndex) {
+
+        const values = new Map();
+
+        rows.forEach(row => {
+            const cell = row.cells[columnIndex];
+
+            if (cell) {
+                const value = cell.textContent.trim();
+
+                if (value && value !== "Not Assigned") {
+                    values.set(value.toLowerCase(), value);
+                }
+            }
+        });
+
+        Array.from(values.values())
+            .sort((a, b) => a.localeCompare(b))
+            .forEach(value => {
+
+                const option = document.createElement("option");
+
+                option.value = value.toLowerCase();
+                option.textContent = value;
+
+                selectElement.appendChild(option);
+            });
+
+        if (columnIndex === 9) {
+            const option = document.createElement("option");
+
+            option.value = "not assigned";
+            option.textContent = "Not Assigned";
+
+            selectElement.appendChild(option);
+        }
+    }
+
+    addFilterOptions(genderFilter, 4);
+    addFilterOptions(planFilter, 5);
+    addFilterOptions(trainerFilter, 9);
+    addFilterOptions(statusFilter, 10);
+
+    function filterMembers() {
+
+        const searchText = searchInput.value.toLowerCase().trim();
+
+        const selectedGender = genderFilter.value;
+        const selectedPlan = planFilter.value;
+        const selectedTrainer = trainerFilter.value;
+        const selectedStatus = statusFilter.value;
+
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+
+            const rowText = row.textContent.toLowerCase();
+
+            const gender = row.cells[4].textContent
+                .trim().toLowerCase();
+
+            const plan = row.cells[5].textContent
+                .trim().toLowerCase();
+
+            const trainer = row.cells[9].textContent
+                .trim().toLowerCase();
+
+            const status = row.cells[10].textContent
+                .trim().toLowerCase();
+
+            const matchesSearch =
+                rowText.includes(searchText);
+
+            const matchesGender =
+                selectedGender === "" ||
+                gender === selectedGender;
+
+            const matchesPlan =
+                selectedPlan === "" ||
+                plan === selectedPlan;
+
+            const matchesTrainer =
+                selectedTrainer === "" ||
+                trainer === selectedTrainer;
+
+            const matchesStatus =
+                selectedStatus === "" ||
+                status === selectedStatus;
+
+            const showRow =
+                matchesSearch &&
+                matchesGender &&
+                matchesPlan &&
+                matchesTrainer &&
+                matchesStatus;
+
+            row.style.display = showRow ? "" : "none";
+
+            if (showRow) {
+                visibleCount++;
+            }
+        });
+
+        memberCount.textContent =
+            "Showing " + visibleCount + " members";
+
+        noMembersMessage.style.display =
+            visibleCount === 0 ? "block" : "none";
+    }
+
+    searchInput.addEventListener("input", filterMembers);
+    genderFilter.addEventListener("change", filterMembers);
+    planFilter.addEventListener("change", filterMembers);
+    trainerFilter.addEventListener("change", filterMembers);
+    statusFilter.addEventListener("change", filterMembers);
+
+    // Open delete popup
+    document.querySelectorAll(".delete-member-btn")
+        .forEach(button => {
+
+            button.addEventListener("click", function () {
+
+                selectedMemberId =
+                    this.getAttribute("data-id");
+
+                deleteMemberName.textContent =
+                    this.getAttribute("data-name");
+
+                deleteModal.style.display = "flex";
+            });
+        });
+
+    // Cancel delete
+    document.getElementById("cancelDelete")
+        .addEventListener("click", function () {
+
+            deleteModal.style.display = "none";
+            selectedMemberId = null;
+        });
+
+    // Confirm delete
+    document.getElementById("confirmDelete")
+        .addEventListener("click", function () {
+
+            if (selectedMemberId !== null) {
+
+                deleteMemberForm.action =
+                    "/admin/members/delete/" + selectedMemberId;
+
+                deleteMemberForm.submit();
+            }
+        });
+
+    // Close popup when clicking outside
+    deleteModal.addEventListener("click", function (event) {
+
+        if (event.target === deleteModal) {
+
+            deleteModal.style.display = "none";
+            selectedMemberId = null;
+        }
+    });
+
+    filterMembers();
+</script>
+
+</body>
+</html>

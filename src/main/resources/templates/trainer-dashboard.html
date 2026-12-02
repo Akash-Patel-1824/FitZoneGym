@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitZone Trainer Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #080d19;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #080d19;
+            border-bottom: 1px solid #26344b;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            color: #ff7b35;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .logo span {
+            color: #ffffff;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .welcome {
+            color: #dbe4f0;
+            font-size: 14px;
+        }
+
+        .welcome strong {
+            color: #ff9a5c;
+            margin-left: 5px;
+        }
+
+        .logout-btn {
+            background: #ff7b35;
+            color: white;
+            padding: 11px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: #e65e1b;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1250px;
+            margin: 40px auto;
+        }
+
+        .page-heading {
+            margin-bottom: 35px;
+        }
+
+        .page-heading h1 {
+            font-size: 32px;
+            color: #ff7b35;
+            margin-bottom: 10px;
+        }
+
+        .page-heading p {
+            color: #aab5c8;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 25px;
+        }
+
+        .dashboard-card {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+
+            min-height: 280px;
+            padding: 30px;
+
+            background: linear-gradient(145deg, #17263d, #203b5c);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-top: 5px solid #ff7b35;
+            border-radius: 18px;
+
+            color: white;
+            text-decoration: none;
+
+            transition: 0.25s ease;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-6px);
+            border-color: #ff7b35;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.35);
+            color: white;
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background: rgba(255,255,255,0.12);
+            border-radius: 14px;
+
+            font-size: 32px;
+            margin-bottom: 25px;
+        }
+
+        .dashboard-card h2 {
+            font-size: 23px;
+            margin-bottom: 15px;
+        }
+
+        .dashboard-card p {
+            color: #cbd5e1;
+            font-size: 15px;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .card-link {
+            color: #ff9a5c;
+            font-weight: bold;
+            font-size: 14px;
+            margin-top: auto;
+        }
+
+        /* Training Schedule */
+
+        .schedule-card {
+            background: linear-gradient(145deg, #1262a8, #1685e8);
+            border-top-color: #5db8ff;
+        }
+
+        .schedule-card:hover {
+            border-color: #5db8ff;
+            box-shadow: 0 15px 35px rgba(22,133,232,0.25);
+        }
+
+        .schedule-card p {
+            color: #e4f2ff;
+        }
+
+        .schedule-card .card-link {
+            color: white;
+        }
+
+        .footer {
+            text-align: center;
+            color: #7f8da3;
+            padding: 35px 15px;
+            margin-top: 40px;
+            border-top: 1px solid #1d2a40;
+            font-size: 14px;
+        }
+
+        @media (max-width: 950px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-card {
+                min-height: 250px;
+            }
+
+            .page-heading h1 {
+                font-size: 27px;
+            }
+
+            .welcome {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">
+        FITZONE <span>TRAINER</span>
+    </div>
+
+    <div class="nav-right">
+
+        <div class="welcome">
+            Welcome,
+            <strong th:text="${trainerName}">Trainer Name</strong>
+        </div>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="logout-btn">
+                Logout
+            </button>
+        </form>
+
+    </div>
+
+</header>
+
+<main class="container">
+
+    <div class="page-heading">
+        <h1>Trainer Dashboard</h1>
+
+        <p>
+            Manage your members, attendance, training sessions
+            and personal profile.
+        </p>
+    </div>
+
+    <div class="dashboard-grid">
+
+        <!-- My Members -->
+        <a th:href="@{/trainer/members}"
+           class="dashboard-card">
+
+            <div class="card-icon">👥</div>
+
+            <h2>My Members</h2>
+
+            <p>
+                View members assigned to you, their details
+                and training information.
+            </p>
+
+            <span class="card-link">
+                View My Members →
+            </span>
+        </a>
+
+        <!-- My Attendance -->
+        <a th:href="@{/trainer/attendance}"
+           class="dashboard-card">
+
+            <div class="card-icon">🕒</div>
+
+            <h2>My Attendance</h2>
+
+            <p>
+                Check in and check out for your daily
+                gym attendance.
+            </p>
+
+            <span class="card-link">
+                Manage Attendance →
+            </span>
+        </a>
+
+        <!-- My Training Schedule -->
+        <a th:href="@{/trainer/training-schedule}"
+           class="dashboard-card schedule-card">
+
+            <div class="card-icon">📅</div>
+
+            <h2>My Training Schedule</h2>
+
+            <p>
+                View your assigned training sessions,
+                member details, date, time and completion status.
+            </p>
+
+            <span class="card-link">
+                View My Training Schedule →
+            </span>
+        </a>
+
+        <!-- My Profile -->
+        <a th:href="@{/trainer/profile}"
+           class="dashboard-card">
+
+            <div class="card-icon">👤</div>
+
+            <h2>My Profile</h2>
+
+            <p>
+                View your personal details, contact information
+                and trainer professional details.
+            </p>
+
+            <span class="card-link">
+                View My Profile →
+            </span>
+        </a>
+
+    </div>
+
+</main>
+
+<footer class="footer">
+    © 2026 FitZone Gym Management System
+</footer>
+
+</body>
+</html>

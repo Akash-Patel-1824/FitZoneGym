@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FitZone Admin Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            color: white;
+            background:
+                linear-gradient(
+                    rgba(5, 10, 20, 0.82),
+                    rgba(5, 10, 20, 0.90)
+                ),
+                url('/images/gym-bg.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 35px;
+            background: rgba(10, 15, 25, 0.95);
+            border-bottom: 2px solid #ff6b00;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #ff6b00;
+        }
+
+        .logo span {
+            color: white;
+        }
+
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .admin-name {
+            font-size: 14px;
+            color: #ddd;
+        }
+
+        .logout-button {
+            background: #ff6b00;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .logout-button:hover {
+            background: #e65c00;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+            padding: 35px;
+        }
+
+        .welcome-section {
+            margin-bottom: 30px;
+        }
+
+        .welcome-section h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .welcome-section p {
+            color: #ccc;
+            font-size: 16px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+            margin-bottom: 35px;
+        }
+
+        .card {
+            display: block;
+            position: relative;
+            overflow: hidden;
+            padding: 28px 22px;
+            min-height: 190px;
+            border-radius: 18px;
+            color: white;
+            text-decoration: none;
+            transition: transform 0.3s ease,
+                        box-shadow 0.3s ease,
+                        filter 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            filter: brightness(1.12);
+        }
+
+        .members-card {
+            background: linear-gradient(135deg, #5125c7, #3420a5);
+        }
+
+        .trainers-card {
+            background: linear-gradient(135deg, #ff8500, #e65c00);
+        }
+
+        .plans-card {
+            background: linear-gradient(135deg, #079447, #006d36);
+        }
+
+        .attendance-card {
+            background: linear-gradient(135deg, #e91e63, #ad1457);
+        }
+
+        .schedule-card {
+            background: linear-gradient(135deg, #087fba, #064e91);
+        }
+
+        /* NEW ENQUIRY CARD */
+        .enquiry-card {
+            background: linear-gradient(135deg, #7b2cbf, #4a148c);
+        }
+
+        .card-icon {
+            font-size: 35px;
+            margin-bottom: 15px;
+        }
+
+        .card h2 {
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            font-size: 14px;
+            color: #f1f1f1;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .card-link {
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .footer {
+            text-align: center;
+            color: #aaa;
+            padding: 30px 10px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 1000px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 15px;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .welcome-section h1 {
+                font-size: 28px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                min-height: 160px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="navbar">
+
+    <div class="logo">
+        🏋 FitZone <span>Admin</span>
+    </div>
+
+    <div class="admin-info">
+
+        <div class="admin-name">
+            Administrator
+        </div>
+
+        <form th:action="@{/logout}" method="post">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit" class="logout-button">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div class="container">
+
+    <div class="welcome-section">
+
+        <h1>Admin Dashboard</h1>
+
+        <p>
+            Manage your FitZone gym operations,
+            members, trainers, membership plans
+            and training schedules.
+        </p>
+
+    </div>
+
+    <div class="cards">
+
+        <!-- MEMBERS -->
+
+        <a th:href="@{/admin/members}"
+           class="card members-card">
+
+            <div class="card-icon">👥</div>
+
+            <h2>Members</h2>
+
+            <p>
+                Manage gym members and their
+                membership details.
+            </p>
+
+            <div class="card-link">
+                Manage Members →
+            </div>
+
+        </a>
+
+        <!-- TRAINERS -->
+
+        <a th:href="@{/admin/trainers}"
+           class="card trainers-card">
+
+            <div class="card-icon">🏋</div>
+
+            <h2>Trainers</h2>
+
+            <p>
+                Add trainers, manage their
+                profiles and login accounts.
+            </p>
+
+            <div class="card-link">
+                Manage Trainers →
+            </div>
+
+        </a>
+
+        <!-- MEMBERSHIP PLANS -->
+
+        <a th:href="@{/admin/membership-plans}"
+           class="card plans-card">
+
+            <div class="card-icon">👑</div>
+
+            <h2>Membership Plans</h2>
+
+            <p>
+                Manage gym plans, duration
+                and membership fees.
+            </p>
+
+            <div class="card-link">
+                Manage Plans →
+            </div>
+
+        </a>
+
+        <!-- ATTENDANCE -->
+
+        <a th:href="@{/admin/attendance}"
+           class="card attendance-card">
+
+            <div class="card-icon">📅</div>
+
+            <h2>Attendance</h2>
+
+            <p>
+                Track member attendance,
+                check-in and check-out.
+            </p>
+
+            <div class="card-link">
+                Manage Attendance →
+            </div>
+
+        </a>
+
+        <!-- TRAINING SCHEDULE -->
+
+        <a th:href="@{/admin/training-schedule}"
+           class="card schedule-card">
+
+            <div class="card-icon">🗓️</div>
+
+            <h2>Training Schedule</h2>
+
+            <p>
+                Create training sessions, assign
+                trainers and members, and monitor
+                session completion.
+            </p>
+
+            <div class="card-link">
+                Manage Training Schedule →
+            </div>
+
+        </a>
+
+        <!-- NEW ENQUIRY MANAGEMENT -->
+
+        <a th:href="@{/admin/enquiries}"
+           class="card enquiry-card">
+
+            <div class="card-icon">📩</div>
+
+            <h2>Enquiry Management</h2>
+
+            <p>
+                View membership enquiries,
+                contact clients and update
+                their enquiry status.
+            </p>
+
+            <div class="card-link">
+                Manage Enquiries →
+            </div>
+
+        </a>
+
+    </div>
+
+    <div class="footer">
+        © 2026 FitZone Gym Management System
+    </div>
+
+</div>
+
+</body>
+</html>

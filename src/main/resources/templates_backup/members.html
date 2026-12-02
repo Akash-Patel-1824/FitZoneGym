@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FitZone - Members</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #222;
+        }
+
+        header {
+            background: linear-gradient(135deg, #ff6a00, #ee0979);
+            color: white;
+            padding: 20px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            font-size: 24px;
+        }
+
+        .back-link {
+            color: white;
+            text-decoration: none;
+            background: #222;
+            padding: 10px 18px;
+            border-radius: 6px;
+        }
+
+        .container {
+            padding: 35px;
+        }
+
+        .top-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .top-section h1 {
+            font-size: 30px;
+        }
+
+        .add-button {
+            background: #ff6a00;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        th {
+            background: #222;
+            color: white;
+            padding: 14px;
+            text-align: left;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background: #fff7f0;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .expired {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .edit-button {
+            background: #007bff;
+            color: white;
+            padding: 7px 12px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-right: 5px;
+        }
+
+        .delete-button {
+            background: #dc3545;
+            color: white;
+            padding: 7px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 30px;
+            color: #777;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+
+            header {
+                padding: 18px;
+            }
+
+            .top-section h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>FitZone Admin</h2>
+
+    <a href="/admin/dashboard" class="back-link">
+        Back to Dashboard
+    </a>
+</header>
+
+<div class="container">
+
+    <div class="top-section">
+        <h1>Gym Members</h1>
+
+        <a href="/admin/members/add" class="add-button">
+            + Add New Member
+        </a>
+    </div>
+
+    <div class="table-container">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Gender</th>
+                    <th>Plan</th>
+                    <th>Fee</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr th:each="member : ${members}">
+
+                    <td th:text="${member.id}"></td>
+
+                    <td th:text="${member.fullName}"></td>
+
+                    <td th:text="${member.email}"></td>
+
+                    <td th:text="${member.phone}"></td>
+
+                    <td th:text="${member.gender}"></td>
+
+                    <td th:text="${member.membershipPlan}"></td>
+
+                    <td th:text="${member.membershipFee}"></td>
+
+                    <td>
+                        <span
+                            class="status"
+                            th:classappend="${member.status == 'ACTIVE'} ? ' active' : ' expired'"
+                            th:text="${member.status}">
+                        </span>
+                    </td>
+
+                    <td>
+                        <a
+                            th:href="@{/admin/members/edit/{id}(id=${member.id})}"
+                            class="edit-button">
+                            Edit
+                        </a>
+
+                        <form
+                            th:action="@{/admin/members/delete/{id}(id=${member.id})}"
+                            method="post"
+                            style="display:inline;">
+
+                            <button type="submit" class="delete-button">
+                                Delete
+                            </button>
+
+                        </form>
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(members)}">
+                    <td colspan="9" class="empty-message">
+                        No gym members found. Click Add New Member to register.
+                    </td>
+                </tr>
+
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

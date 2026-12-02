@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FitZone | Trainer Form</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #111827;
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: #f97316;
+            font-size: 28px;
+        }
+
+        .header p {
+            color: #9ca3af;
+            margin-top: 6px;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            background: #374151;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .back-btn:hover {
+            background: #4b5563;
+        }
+
+        .form-card {
+            background: #1f2937;
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid #374151;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-title {
+            color: #f97316;
+            font-size: 18px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #374151;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            color: #d1d5db;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 13px;
+            background: #111827;
+            border: 1px solid #4b5563;
+            border-radius: 8px;
+            color: white;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #f97316;
+            box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.15);
+        }
+
+        .password-note {
+            color: #9ca3af;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .error-message {
+            background: #7f1d1d;
+            color: #fecaca;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .form-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            border: none;
+            padding: 13px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .save-btn {
+            background: #f97316;
+            color: white;
+        }
+
+        .save-btn:hover {
+            background: #ea580c;
+            transform: translateY(-2px);
+        }
+
+        .cancel-btn {
+            background: #374151;
+            color: white;
+        }
+
+        .cancel-btn:hover {
+            background: #4b5563;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .form-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>FitZone Gym</h1>
+
+            <p th:text="${trainer.id == null
+                ? 'Add New Trainer'
+                : 'Edit Trainer Details'}">
+                Add New Trainer
+            </p>
+        </div>
+
+        <a href="/admin/trainers" class="back-btn">
+            ← Back to Trainers
+        </a>
+    </div>
+
+    <div class="form-card">
+
+        <div class="error-message"
+             th:if="${error != null}"
+             th:text="${error}">
+        </div>
+
+        <form th:action="@{/admin/trainers/save}"
+              th:object="${trainer}"
+              method="post">
+
+            <input type="hidden" th:field="*{id}"/>
+
+            <!-- CSRF Protection -->
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}"/>
+
+            <h2 class="section-title">Trainer Information</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="fullName">Full Name *</label>
+
+                    <input type="text"
+                           id="fullName"
+                           th:field="*{fullName}"
+                           placeholder="Enter trainer name"
+                           required/>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address *</label>
+
+                    <input type="email"
+                           id="email"
+                           th:field="*{email}"
+                           placeholder="Enter trainer email"
+                           required/>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number *</label>
+
+                    <input type="tel"
+                           id="phone"
+                           th:field="*{phone}"
+                           placeholder="Enter phone number"
+                           required/>
+                </div>
+
+                <div class="form-group">
+                    <label for="specialization">Specialization *</label>
+
+                    <select id="specialization"
+                            th:field="*{specialization}"
+                            required>
+
+                        <option value="">Select Specialization</option>
+                        <option value="Weight Training">Weight Training</option>
+                        <option value="Cardio">Cardio</option>
+                        <option value="Yoga">Yoga</option>
+                        <option value="Personal Training">Personal Training</option>
+                        <option value="Fitness">Fitness</option>
+
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="experience">Experience (Years) *</label>
+
+                    <input type="number"
+                           id="experience"
+                           th:field="*{experience}"
+                           min="0"
+                           placeholder="Enter experience"
+                           required/>
+                </div>
+
+                <div class="form-group">
+                    <label for="salary">Monthly Salary (₹) *</label>
+
+                    <input type="number"
+                           id="salary"
+                           th:field="*{salary}"
+                           min="0"
+                           placeholder="Enter monthly salary"
+                           required/>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="status">Trainer Status</label>
+
+                    <select id="status"
+                            th:field="*{status}">
+
+                        <option value="ACTIVE">Active</option>
+                        <option value="INACTIVE">Inactive</option>
+
+                    </select>
+                </div>
+
+            </div>
+
+            <br>
+
+            <h2 class="section-title">Trainer Login Account</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group full-width">
+                    <label for="trainerPassword">
+                        Login Password
+                        <span th:if="${trainer.id == null}">*</span>
+                    </label>
+
+                    <input type="password"
+                           id="trainerPassword"
+                           name="trainerPassword"
+                           placeholder="Create trainer login password"
+                           minlength="6"
+                           th:required="${trainer.id == null}"/>
+
+                    <p class="password-note"
+                       th:if="${trainer.id == null}">
+                        Create a password for the trainer's first login.
+                    </p>
+
+                    <p class="password-note"
+                       th:if="${trainer.id != null}">
+                        Leave blank to keep the existing password.
+                        Enter a new password to change it.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="form-buttons">
+
+                <a href="/admin/trainers"
+                   class="btn cancel-btn">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn save-btn">
+                    Save Trainer
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>
