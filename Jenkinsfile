@@ -2,7 +2,6 @@ pipeline {
     agent any
 
     stages {
-
         stage('Git Checkout') {
             steps {
                 checkout scm
@@ -11,13 +10,13 @@ pipeline {
 
         stage('Maven Build') {
             steps {
-                sh 'mvn clean package -DskipTests'
+                sh 'mvn -B clean package -DskipTests'
             }
         }
 
         stage('Build Success') {
             steps {
-                echo 'FitZone Gym application build completed!'
+                echo 'FitZone Gym build completed successfully!'
             }
         }
     }
