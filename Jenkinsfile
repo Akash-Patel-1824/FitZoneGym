@@ -7,6 +7,7 @@ pipeline {
         ECR_REPO = 'fitzone-app'
         IMAGE_TAG = 'latest'
         APP_SERVER = '10.0.1.7'
+        ECR_URI = '224603709851.dkr.ecr.us-east-1.amazonaws.com/fitzone-app:latest'
     }
 
     stages {
@@ -25,9 +26,7 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                sh '''
-                    docker build -t $ECR_REPO:$IMAGE_TAG .
-                '''
+                sh 'docker build -t $ECR_REPO:$IMAGE_TAG .'
             }
         }
 
@@ -44,11 +43,8 @@ pipeline {
         stage('Push to ECR') {
             steps {
                 sh '''
-                    docker tag $ECR_REPO:$IMAGE_TAG \
-                    $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG
-
-                    docker push \
-                    $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG
+                    docker tag $ECR_REPO:$IMAGE_TAG $ECR_URI
+                    docker push $ECR_URI
                 '''
             }
         }
@@ -59,21 +55,34 @@ pipeline {
                     ssh -i /var/lib/jenkins/.ssh/id_ed25519 \
                     -o StrictHostKeyChecking=accept-new \
                     ec2-user@$APP_SERVER '
-                    
-                    aws ecr get-login-password --region us-east-1 |
-                    docker login --username AWS --password-stdin \
-                    224603709851.dkr.ecr.us-east-1.amazonaws.com
+                        set -e
 
-                    docker pull \
-                    224603709851.dkr.ecr.us-east-1.amazonaws.com/fitzone-app:latest
+                        test -f /home/ec2-user/fitzone.env
 
-                    docker rm -f fitzone-app || true
+                        aws ecr get-login-password --region us-east-1 |
+                        docker login --username AWS --password-stdin \
+                        224603709851.dkr.ecr.us-east-1.amazonaws.com
 
-                    docker run -d \
-                    --name fitzone-app \
-                    --restart unless-stopped \
-                    -p 8080:8080 \
-                    224603709851.dkr.ecr.us-east-1.amazonaws.com/fitzone-app:latest
+                        docker pull \
+                        224603709851.dkr.ecr.us-east-1.amazonaws.com/fitzone-app:latest
+
+                        docker rm -f fitzone-app 2>/dev/null || true
+
+                        docker run -d \
+                        --name fitzone-app \
+                        --restart unless-stopped \
+                        --env-file /home/ec2-user/fitzone.env \
+                        -p 8080:8080 \
+                        224603709851.dkr.ecr.us-east-1.amazonaws.com/fitzone-app:latest
+
+                        sleep 15
+
+                        if [ "$(docker inspect -f "{{.State.Running}}" fitzone-app)" != "true" ]; then
+                            docker logs --tail 80 fitzone-app
+                            exit 1
+                        fi
+
+                        echo "FitZone container is running"
                     '
                 '''
             }
@@ -82,7 +91,7 @@ pipeline {
 
     post {
         success {
-            echo 'FitZone application deployed successfully!'
+            echo 'FitZone build and deployment completed successfully!'
         }
 
         failure {
