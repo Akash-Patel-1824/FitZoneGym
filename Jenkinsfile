@@ -6,6 +6,7 @@ pipeline {
         AWS_ACCOUNT_ID = '224603709851'
         ECR_REPO = 'fitzone-app'
         IMAGE_TAG = 'latest'
+        APP_SERVER = '10.0.1.7'
     }
 
     stages {
@@ -51,12 +52,39 @@ pipeline {
                 '''
             }
         }
+
+        stage('Deploy to App Server') {
+            steps {
+                sh '''
+                    ssh -i /var/lib/jenkins/.ssh/id_ed25519 \
+                    -o StrictHostKeyChecking=accept-new \
+                    ec2-user@$APP_SERVER '
+                    
+                    aws ecr get-login-password --region us-east-1 |
+                    docker login --username AWS --password-stdin \
+                    224603709851.dkr.ecr.us-east-1.amazonaws.com
+
+                    docker pull \
+                    224603709851.dkr.ecr.us-east-1.amazonaws.com/fitzone-app:latest
+
+                    docker rm -f fitzone-app || true
+
+                    docker run -d \
+                    --name fitzone-app \
+                    --restart unless-stopped \
+                    -p 8080:8080 \
+                    224603709851.dkr.ecr.us-east-1.amazonaws.com/fitzone-app:latest
+                    '
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo 'FitZone Docker image pushed to Amazon ECR successfully!'
+            echo 'FitZone application deployed successfully!'
         }
+
         failure {
             echo 'FitZone pipeline failed. Check Console Output.'
         }
