@@ -1,7 +1,15 @@
 pipeline {
     agent any
 
+    environment {
+        AWS_REGION = 'us-east-1'
+        AWS_ACCOUNT_ID = '224603709851'
+        ECR_REPO = 'fitzone-app'
+        IMAGE_TAG = 'latest'
+    }
+
     stages {
+
         stage('Git Checkout') {
             steps {
                 checkout scm
@@ -16,15 +24,18 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                sh 'docker build -t fitzone-gym:latest .'
+                sh '''
+                    docker build -t $ECR_REPO:$IMAGE_TAG .
+                '''
             }
         }
 
         stage('ECR Login') {
             steps {
                 sh '''
-                aws ecr get-login-password --region us-east-1 |
-                docker login --username AWS --password-stdin 224603709851.dkr.ecr.us-east-1.amazonaws.com
+                    aws ecr get-login-password --region $AWS_REGION |
+                    docker login --username AWS --password-stdin \
+                    $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
                 '''
             }
         }
@@ -32,10 +43,22 @@ pipeline {
         stage('Push to ECR') {
             steps {
                 sh '''
-                docker tag fitzone-gym:latest 224603709851.dkr.ecr.us-east-1.amazonaws.com/fitzone-gym:latest
-                docker push 224603709851.dkr.ecr.us-east-1.amazonaws.com/fitzone-gym:latest
+                    docker tag $ECR_REPO:$IMAGE_TAG \
+                    $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG
+
+                    docker push \
+                    $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG
                 '''
             }
+        }
+    }
+
+    post {
+        success {
+            echo 'FitZone Docker image pushed to Amazon ECR successfully!'
+        }
+        failure {
+            echo 'FitZone pipeline failed. Check Console Output.'
         }
     }
 }
