@@ -25,13 +25,11 @@ import java.io.IOException;
 @Configuration
 public class SecurityConfig {
 
-    // BCrypt password encryption
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    // Authentication provider
     @Bean
     public AuthenticationProvider authenticationProvider(
             FitZoneUserDetailsService userDetailsService,
@@ -45,59 +43,43 @@ public class SecurityConfig {
         return provider;
     }
 
-    // Redirect after successful login
     @Bean
     public AuthenticationSuccessHandler authenticationSuccessHandler() {
 
-        return new AuthenticationSuccessHandler() {
+        return (request, response, authentication) -> {
 
-            @Override
-            public void onAuthenticationSuccess(
-                    HttpServletRequest request,
-                    HttpServletResponse response,
-                    Authentication authentication)
-                    throws IOException, ServletException {
+            for (GrantedAuthority authority : authentication.getAuthorities()) {
 
-                for (GrantedAuthority authority : authentication.getAuthorities()) {
+                String role = authority.getAuthority();
 
-                    String role = authority.getAuthority();
-
-                    // Admin
-                    if (role.equals("ROLE_ADMIN")
-                            || role.equals("ADMIN")) {
-
-                        response.sendRedirect("/admin/dashboard");
-                        return;
-                    }
-
-                    // Trainer
-                    if (role.equals("ROLE_TRAINER")
-                            || role.equals("TRAINER")) {
-
-                        response.sendRedirect("/trainer/dashboard");
-                        return;
-                    }
-
-                    // Client
-                    if (role.equals("ROLE_CLIENT")
-                            || role.equals("CLIENT")) {
-
-                        response.sendRedirect("/client/dashboard");
-                        return;
-                    }
+                if (role.equals("ROLE_ADMIN")
+                        || role.equals("ADMIN")) {
+                    response.sendRedirect("/admin/dashboard");
+                    return;
                 }
 
-                response.sendRedirect("/");
+                if (role.equals("ROLE_TRAINER")
+                        || role.equals("TRAINER")) {
+                    response.sendRedirect("/trainer/dashboard");
+                    return;
+                }
+
+                if (role.equals("ROLE_CLIENT")
+                        || role.equals("CLIENT")) {
+                    response.sendRedirect("/client/dashboard");
+                    return;
+                }
             }
+
+            response.sendRedirect("/");
         };
     }
 
-    // Spring Security configuration
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             AuthenticationProvider authenticationProvider,
-            AuthenticationSuccessHandler authenticationSuccessHandler)
+            AuthenticationSuccessHandler successHandler)
             throws Exception {
 
         http
@@ -105,7 +87,6 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
-                        // Public pages
                         .requestMatchers(
                                 "/",
                                 "/login",
@@ -115,10 +96,10 @@ public class SecurityConfig {
                                 "/reset-password",
                                 "/enquiry",
                                 "/contact",
-                                "/about")
+                                "/about",
+                                "/error")
                         .permitAll()
 
-                        // Static resources
                         .requestMatchers(
                                 "/css/**",
                                 "/js/**",
@@ -128,51 +109,32 @@ public class SecurityConfig {
                                 "/favicon.ico")
                         .permitAll()
 
-                        // Admin pages
                         .requestMatchers("/admin/**")
                         .hasAnyAuthority("ROLE_ADMIN", "ADMIN")
 
-                        // Trainer pages
                         .requestMatchers("/trainer/**")
                         .hasAnyAuthority("ROLE_TRAINER", "TRAINER")
 
-                        // Client pages
                         .requestMatchers("/client/**")
                         .hasAnyAuthority("ROLE_CLIENT", "CLIENT")
 
-                        // Other requests
                         .anyRequest().authenticated())
 
-                // Login configuration
                 .formLogin(form -> form
-
                         .loginPage("/login")
-
                         .loginProcessingUrl("/login")
-
                         .usernameParameter("email")
-
                         .passwordParameter("password")
-
-                        .successHandler(authenticationSuccessHandler)
-
+                        .successHandler(successHandler)
                         .failureUrl("/login?error")
-
                         .permitAll())
 
-                // Logout configuration
                 .logout(logout -> logout
-
                         .logoutUrl("/logout")
-
                         .logoutSuccessUrl("/login?logout")
-
                         .invalidateHttpSession(true)
-
                         .clearAuthentication(true)
-
                         .deleteCookies("JSESSIONID")
-
                         .permitAll());
 
         return http.build();

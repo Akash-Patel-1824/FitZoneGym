@@ -46,3 +46,11 @@ application-prod.yaml
 # Logs
 *.log
 
+
+terraform/.terraform/
+terraform/.tfstate
+terraform/.tfstate.*
+
+terraform/.terraform/
+terraform/.tfstate
+terraform/.tfstate.*

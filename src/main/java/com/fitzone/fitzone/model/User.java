@@ -10,21 +10,31 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, unique = true, length = 100)
+    private String username;
+
+    @Column(name = "full_name", length = 150)
     private String fullName;
 
-    @Column(unique = true, nullable = false)
+    @Column(unique = true, nullable = false, length = 150)
     private String email;
 
+    @Column(nullable = false, length = 255)
     private String password;
 
+    @Column(nullable = false, length = 50)
     private String role;
 
+    @Column(nullable = false)
     private boolean active = true;
 
     public User() {
     }
 
-    public User(String fullName, String email, String password, String role) {
+    public User(String username, String fullName,
+            String email, String password, String role) {
+
+        this.username = username;
         this.fullName = fullName;
         this.email = email;
         this.password = password;
@@ -38,6 +48,14 @@ public class User {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     public String getFullName() {
